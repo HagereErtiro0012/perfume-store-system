@@ -1,0 +1,571 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Report - Perfume Store</title>
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #fff8f5;
+            color: #333;
+        }
+
+        .navbar {
+            background: #8b3159;
+            color: white;
+            padding: 17px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .navbar h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1400px;
+            margin: 30px auto;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #8b3159;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #666;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            border-top: 4px solid #8b3159;
+        }
+
+        .summary-card h3 {
+            font-size: 15px;
+            color: #777;
+            margin: 0 0 13px;
+        }
+
+        .summary-card p {
+            font-size: 25px;
+            font-weight: bold;
+            color: #8b3159;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .report-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        .report-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .report-heading h2 {
+            color: #8b3159;
+            margin: 0;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .controls input,
+        .controls select {
+            padding: 11px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        button {
+            background: #8b3159;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 11px 17px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #68213f;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        th, td {
+            padding: 13px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        th {
+            background: #8b3159;
+            color: white;
+            white-space: nowrap;
+        }
+
+        tr:hover td {
+            background: #fff8fb;
+        }
+
+        .status {
+            display: inline-block;
+            background: #e5f6e9;
+            color: #24733a;
+            padding: 6px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .method {
+            font-weight: bold;
+            color: #8b3159;
+        }
+
+        .reference {
+            font-family: monospace;
+            color: #555;
+        }
+
+        .empty-message,
+        .error-message {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        .error-message {
+            color: #b42318;
+        }
+
+        .report-footer {
+            margin-top: 18px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .container {
+                width: 95%;
+            }
+
+            .report-card {
+                padding: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>🌸 Perfume Store Admin</h2>
+
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="manage_products.html">Products</a>
+            <a href="manage_orders.html">Orders</a>
+            <a href="payment_report.html">Payments</a>
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <div class="page-header">
+            <h1>💳 Payment Report</h1>
+            <p>View and monitor all payment records.</p>
+        </div>
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <h3>Total Demo Payments</h3>
+                <p id="totalPayments">0</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>📱 Telebirr Payments</h3>
+                <p id="telebirrPayments">0</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>🏦 CBE Birr Payments</h3>
+                <p id="cbePayments">0</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>💰 Total Demo Amount</h3>
+                <p id="totalAmount">0 ETB</p>
+            </div>
+
+        </section>
+
+        <section class="report-card">
+
+            <div class="report-heading">
+                <h2>Payment Transactions</h2>
+                <button onclick="loadPayments()">🔄 Refresh Report</button>
+            </div>
+
+            <div class="controls">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search customer, perfume or reference..."
+                    oninput="renderPayments()"
+                >
+
+                <select id="methodFilter" onchange="renderPayments()">
+                    <option value="all">All Payment Methods</option>
+                    <option value="telebirr">Telebirr</option>
+                    <option value="cbe birr">CBE Birr</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Phone</th>
+                            <th>Perfume</th>
+                            <th>Price</th>
+                            <th>Payment Method</th>
+                            <th>Payment Status</th>
+                            <th>Transaction Reference</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="paymentTable">
+                        <tr>
+                            <td colspan="9" class="empty-message">
+                                Loading payment records...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="report-footer" id="reportCount">
+                Loading...
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        let allPayments = [];
+
+        function formatMoney(amount) {
+            return Number(amount || 0).toLocaleString("en-US", {
+                maximumFractionDigits: 2
+            }) + " ETB";
+        }
+
+        function formatDate(dateValue) {
+            if (!dateValue) return "N/A";
+
+            const date = new Date(dateValue);
+
+            if (isNaN(date.getTime())) return "N/A";
+
+            return date.toLocaleDateString();
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        async function checkAdminSession() {
+            try {
+                const response = await fetch("/api/admin/me", {
+                    credentials: "same-origin"
+                });
+
+                if (!response.ok) {
+                    window.location.href = "login.html";
+                    return false;
+                }
+
+                const result = await response.json();
+
+                if (result.success === false ||
+                    result.authenticated === false) {
+                    window.location.href = "login.html";
+                    return false;
+                }
+
+                return true;
+
+            } catch (error) {
+                window.location.href = "login.html";
+                return false;
+            }
+        }
+
+        async function loadPayments() {
+            const table = document.getElementById("paymentTable");
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="9" class="empty-message">
+                        Loading payment records...
+                    </td>
+                </tr>
+            `;
+
+            try {
+                const response = await fetch("/api/orders", {
+                    credentials: "same-origin"
+                });
+
+                if (response.status === 401 ||
+                    response.status === 403) {
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(
+                        "Unable to load orders from the server."
+                    );
+                }
+
+                const result = await response.json();
+
+                const orders = Array.isArray(result)
+                    ? result
+                    : (result.orders || []);
+
+                allPayments = orders.filter(order =>
+                    String(order.payment_status || "")
+                        .trim()
+                        .toLowerCase() === "demo paid"
+                );
+
+                updateSummary();
+                renderPayments();
+
+            } catch (error) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="error-message">
+                            ${escapeHTML(error.message)}
+                        </td>
+                    </tr>
+                `;
+
+                document.getElementById("reportCount").textContent =
+                    "Could not load payment records.";
+            }
+        }
+
+        function updateSummary() {
+            const telebirr = allPayments.filter(order =>
+                String(order.payment_method || "")
+                    .trim()
+                    .toLowerCase() === "telebirr"
+            ).length;
+
+            const cbe = allPayments.filter(order =>
+                String(order.payment_method || "")
+                    .trim()
+                    .toLowerCase() === "cbe birr"
+            ).length;
+
+            const total = allPayments.reduce((sum, order) => {
+                return sum + Number(order.price || 0);
+            }, 0);
+
+            document.getElementById("totalPayments").textContent =
+                allPayments.length;
+
+            document.getElementById("telebirrPayments").textContent =
+                telebirr;
+
+            document.getElementById("cbePayments").textContent =
+                cbe;
+
+            document.getElementById("totalAmount").textContent =
+                formatMoney(total);
+        }
+
+        function renderPayments() {
+            const table = document.getElementById("paymentTable");
+
+            const search = document.getElementById("searchInput")
+                .value.trim().toLowerCase();
+
+            const method =
+                document.getElementById("methodFilter").value;
+
+            const filtered = allPayments.filter(order => {
+                const paymentMethod = String(
+                    order.payment_method || ""
+                ).trim().toLowerCase();
+
+                const searchable = [
+                    order.id,
+                    order.customer_name,
+                    order.phone,
+                    order.perfume,
+                    order.transaction_reference
+                ].join(" ").toLowerCase();
+
+                const matchesSearch = searchable.includes(search);
+
+                const matchesMethod =
+                    method === "all" || paymentMethod === method;
+
+                return matchesSearch && matchesMethod;
+            });
+
+            if (filtered.length === 0) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="empty-message">
+                            No matching demo payment records found.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                table.innerHTML = filtered.map(order => `
+                    <tr>
+                        <td>ORD${String(order.id).padStart(3, "0")}</td>
+                        <td>${escapeHTML(order.customer_name || "N/A")}</td>
+                        <td>${escapeHTML(order.phone || "N/A")}</td>
+                        <td>${escapeHTML(order.perfume || "N/A")}</td>
+                        <td>${formatMoney(order.price)}</td>
+                        <td class="method">
+                            ${escapeHTML(order.payment_method || "N/A")}
+                        </td>
+                        <td>
+                            <span class="status">
+                                ${escapeHTML(order.payment_status || "N/A")}
+                            </span>
+                        </td>
+                        <td class="reference">
+                            ${escapeHTML(order.transaction_reference || "N/A")}
+                        </td>
+                        <td>${formatDate(order.order_date)}</td>
+                    </tr>
+                `).join("");
+            }
+
+            document.getElementById("reportCount").textContent =
+                `Showing ${filtered.length} of ${allPayments.length} demo payment records.`;
+        }
+
+        async function logout() {
+            try {
+                await fetch("/api/admin/logout", {
+                    method: "POST",
+                    credentials: "same-origin"
+                });
+            } finally {
+                window.location.href = "login.html";
+            }
+        }
+
+        async function initializePage() {
+            const authenticated = await checkAdminSession();
+
+            if (authenticated) {
+                await loadPayments();
+            }
+        }
+
+        initializePage();
+    </script>
+
+</body>
+</html>

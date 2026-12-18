@@ -1,0 +1,897 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Perfume Store</title>
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #fff8f5;
+            color: #333;
+        }
+
+        header {
+            background: #8b3159;
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h2 { margin: 0; }
+
+        header nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        header a:hover { text-decoration: underline; }
+
+        .logout-btn {
+            background: white;
+            color: #8b3159;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .logout-btn:hover { background: #ffd6e5; }
+
+        .logout-btn:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        .welcome { margin-bottom: 25px; }
+
+        .welcome h1 {
+            color: #8b3159;
+            margin-bottom: 8px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            border-left: 5px solid #8b3159;
+        }
+
+        .stat-card h3 {
+            margin: 0 0 12px;
+            color: #666;
+            font-size: 16px;
+        }
+
+        .stat-card .number {
+            color: #8b3159;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .pending-card { border-left-color: #e59a24; }
+        .pending-card .number { color: #d88913; }
+
+        .payment-card { border-left-color: #328b72; }
+        .payment-card .number { color: #328b72; }
+
+        .card-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #8b3159;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .card-link:hover { text-decoration: underline; }
+
+        .section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        .section h2 {
+            color: #8b3159;
+            margin-top: 0;
+        }
+
+        .management-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .management-links a {
+            background: #fff0f5;
+            color: #8b3159;
+            text-decoration: none;
+            padding: 18px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .management-links a:hover {
+            background: #ffd6e5;
+        }
+
+        .table-wrapper { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #8b3159;
+            color: white;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fff0cf;
+            color: #956000;
+        }
+
+        .status-processing {
+            background: #dcecff;
+            color: #175b9b;
+        }
+
+        .status-delivered {
+            background: #d9f5df;
+            color: #23753b;
+        }
+
+        .status-cancelled {
+            background: #ffe0e0;
+            color: #a32626;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 350px;
+            position: relative;
+        }
+
+        #salesChart {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #chartMessage, #errorMessage {
+            color: #8b3159;
+            margin-top: 12px;
+        }
+
+        .refresh-btn {
+            background: #8b3159;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .refresh-btn:hover { background: #6e2445; }
+
+        footer {
+            background: #8b3159;
+            color: white;
+            text-align: center;
+            padding: 18px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 600px) {
+            header { padding: 18px; }
+            .container { width: 94%; }
+            .section { padding: 16px; }
+            .chart-container { height: 260px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🌸 Perfume Store Admin</h2>
+
+    <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="manage_products.html">Products</a>
+        <a href="manage_orders.html">Orders</a>
+        <a href="payment_report.html">Payments</a>
+
+        <button type="button" class="logout-btn" id="logoutBtn">
+            Logout
+        </button>
+    </nav>
+</header>
+
+<main class="container">
+
+    <div class="welcome">
+        <h1>Welcome to Admin Dashboard</h1>
+        <p>Manage your perfume store from one place.</p>
+    </div>
+
+    <!-- DASHBOARD STATISTICS -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Total Products</h3>
+            <div class="number" id="totalProducts">0</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Orders</h3>
+            <div class="number" id="totalOrders">0</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Customers</h3>
+            <div class="number" id="totalCustomers">0</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Sales</h3>
+            <div class="number" id="totalSales">0 ETB</div>
+        </div>
+
+        <div class="stat-card pending-card">
+            <h3>🔔 Pending Orders</h3>
+            <div class="number" id="pendingOrders">0</div>
+            <a class="card-link" href="manage_orders.html">
+                View Pending Orders →
+            </a>
+        </div>
+
+        <!-- DEMO PAYMENT STATISTICS -->
+
+        <div class="stat-card payment-card">
+            <h3>💳 Total Demo Payments</h3>
+            <div class="number" id="totalDemoPayments">0</div>
+        </div>
+
+        <div class="stat-card payment-card">
+            <h3>📱 Telebirr Payments</h3>
+            <div class="number" id="telebirrPayments">0</div>
+        </div>
+
+        <div class="stat-card payment-card">
+            <h3>🏦 CBE Birr Payments</h3>
+            <div class="number" id="cbePayments">0</div>
+        </div>
+
+        <div class="stat-card payment-card">
+            <h3>💰 Total Demo Payment Amount</h3>
+            <div class="number" id="demoPaymentAmount">0 ETB</div>
+        </div>
+
+    </div>
+
+    <!-- QUICK MANAGEMENT -->
+
+    <section class="section">
+        <h2>Quick Management</h2>
+
+        <div class="management-links">
+            <a href="manage_products.html">💐 Manage Products</a>
+            <a href="manage_orders.html">📦 Manage Orders</a>
+            <a href="customers.html">👥 View Customers</a>
+            <a href="sales.html">💰 Sales Report</a>
+            <a href="payment_report.html">💳 Payment Report</a>
+        </div>
+    </section>
+
+    <!-- MONTHLY SALES CHART -->
+
+    <section class="section">
+        <h2>📊 Monthly Sales Overview</h2>
+        <p>Monthly sales generated from Delivered orders only.</p>
+
+        <div class="chart-container">
+            <canvas id="salesChart"></canvas>
+        </div>
+
+        <p id="chartMessage">Loading sales chart...</p>
+    </section>
+
+    <!-- RECENT ORDERS -->
+
+    <section class="section">
+        <h2>Recent Orders</h2>
+
+        <button class="refresh-btn" onclick="loadDashboard()">
+            Refresh Dashboard
+        </button>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Perfume</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="recentOrders">
+                    <tr>
+                        <td colspan="5">Loading orders...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p id="errorMessage"></p>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 Perfume Store. Admin Dashboard.</p>
+</footer>
+
+<script>
+
+// =============================================
+// 1. CHECK ADMIN SESSION
+// =============================================
+
+async function checkAdminSession() {
+
+    try {
+
+        const response = await fetch("/api/admin/me", {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            window.location.replace("/admin/login.html");
+            return false;
+        }
+
+        const result = await response.json();
+
+        if (!result.success) {
+            window.location.replace("/admin/login.html");
+            return false;
+        }
+
+        return true;
+
+    } catch (error) {
+
+        console.error("Session check error:", error);
+        window.location.replace("/admin/login.html");
+
+        return false;
+    }
+}
+
+// =============================================
+// 2. REAL ADMIN LOGOUT
+// =============================================
+
+document.getElementById("logoutBtn").addEventListener(
+    "click",
+    async function () {
+
+        const button = this;
+
+        button.disabled = true;
+        button.textContent = "Logging out...";
+
+        try {
+
+            const response = await fetch("/api/admin/logout", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.success) {
+
+                window.location.replace("/admin/login.html");
+
+            } else {
+
+                alert(result.message || "Logout failed.");
+
+                button.disabled = false;
+                button.textContent = "Logout";
+            }
+
+        } catch (error) {
+
+            console.error("Logout error:", error);
+            alert("Cannot connect to the server.");
+
+            button.disabled = false;
+            button.textContent = "Logout";
+        }
+    }
+);
+
+// =============================================
+// 3. SAFE FETCH
+// =============================================
+
+async function fetchJSON(url, label) {
+
+    let response;
+
+    try {
+
+        response = await fetch(url, {
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+    } catch (error) {
+
+        throw new Error("Cannot reach the server for " + label + ".");
+    }
+
+    let result;
+
+    try {
+
+        result = await response.json();
+
+    } catch (error) {
+
+        throw new Error("Invalid server response for " + label + ".");
+    }
+
+    if (response.status === 401) {
+
+        window.location.replace("/admin/login.html");
+        throw new Error("Your admin session has expired.");
+    }
+
+    if (!response.ok) {
+
+        throw new Error(result.message || "Could not load " + label + ".");
+    }
+
+    return result;
+}
+
+// =============================================
+// 4. LOAD DASHBOARD STATISTICS
+// =============================================
+
+async function loadStatistics() {
+
+    const result = await fetchJSON("/api/dashboard", "statistics");
+
+    if (!result.success || !result.statistics) {
+
+        throw new Error(result.message || "Could not load statistics.");
+    }
+
+    const stats = result.statistics;
+
+    document.getElementById("totalProducts").textContent =
+        Number(stats.totalProducts || 0).toLocaleString();
+
+    document.getElementById("totalOrders").textContent =
+        Number(stats.totalOrders || 0).toLocaleString();
+
+    document.getElementById("totalCustomers").textContent =
+        Number(stats.totalCustomers || 0).toLocaleString();
+
+    document.getElementById("totalSales").textContent =
+        Number(stats.totalSales || 0).toLocaleString() + " ETB";
+}
+
+// =============================================
+// 5. LOAD RECENT ORDERS AND PAYMENT STATISTICS
+// =============================================
+
+async function loadRecentOrders() {
+
+    const result = await fetchJSON("/api/orders", "orders");
+
+    const orders = Array.isArray(result)
+        ? result
+        : (result.orders || []);
+
+    // PENDING ORDERS
+
+    const pendingCount = orders.filter(order =>
+        String(order.status || "Pending").toLowerCase() === "pending"
+    ).length;
+
+    document.getElementById("pendingOrders").textContent =
+        pendingCount.toLocaleString();
+
+    // DEMO PAYMENT STATISTICS
+
+    const paidOrders = orders.filter(order =>
+        String(order.payment_status || "").trim().toLowerCase() === "demo paid"
+    );
+
+    const telebirrCount = paidOrders.filter(order =>
+        String(order.payment_method || "").trim().toLowerCase() === "telebirr"
+    ).length;
+
+    const cbeCount = paidOrders.filter(order =>
+        String(order.payment_method || "").trim().toLowerCase() === "cbe birr"
+    ).length;
+
+    const demoAmount = paidOrders.reduce(
+        (total, order) => total + Number(order.price || 0),
+        0
+    );
+
+    document.getElementById("totalDemoPayments").textContent =
+        paidOrders.length.toLocaleString();
+
+    document.getElementById("telebirrPayments").textContent =
+        telebirrCount.toLocaleString();
+
+    document.getElementById("cbePayments").textContent =
+        cbeCount.toLocaleString();
+
+    document.getElementById("demoPaymentAmount").textContent =
+        demoAmount.toLocaleString() + " ETB";
+
+    // RECENT ORDERS TABLE
+
+    const latestOrders = [...orders]
+        .sort((a, b) => Number(b.id) - Number(a.id))
+        .slice(0, 5);
+
+    const tableBody = document.getElementById("recentOrders");
+
+    if (latestOrders.length === 0) {
+
+        tableBody.innerHTML =
+            '<tr><td colspan="5">No orders found.</td></tr>';
+
+        return orders;
+    }
+
+    tableBody.innerHTML = latestOrders.map(order => {
+
+        const status = String(order.status || "Pending");
+
+        const statusClass = "status-" +
+            status.toLowerCase().replace(/\s+/g, "-");
+
+        return `
+            <tr>
+                <td>${escapeHTML(order.id)}</td>
+                <td>${escapeHTML(order.customer_name)}</td>
+                <td>${escapeHTML(order.perfume)}</td>
+                <td>${Number(order.price || 0).toLocaleString()} ETB</td>
+                <td>
+                    <span class="status ${statusClass}">
+                        ${escapeHTML(status)}
+                    </span>
+                </td>
+            </tr>
+        `;
+
+    }).join("");
+
+    return orders;
+}
+
+// =============================================
+// 6. PREVENT HTML INJECTION
+// =============================================
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+// =============================================
+// 7. MONTHLY SALES CHART
+// =============================================
+
+function loadSalesChart(orders) {
+
+    const canvas = document.getElementById("salesChart");
+    const message = document.getElementById("chartMessage");
+    const context = canvas.getContext("2d");
+
+    const deliveredOrders = orders.filter(order =>
+        String(order.status || "").toLowerCase() === "delivered"
+    );
+
+    const months = [];
+    const now = new Date();
+
+    for (let i = 5; i >= 0; i--) {
+
+        const date = new Date(
+            now.getFullYear(),
+            now.getMonth() - i,
+            1
+        );
+
+        months.push({
+            year: date.getFullYear(),
+            month: date.getMonth(),
+            label: date.toLocaleString("en", { month: "short" }),
+            total: 0
+        });
+    }
+
+    deliveredOrders.forEach(order => {
+
+        const orderDate = new Date(
+            String(order.order_date || "").replace(" ", "T")
+        );
+
+        if (Number.isNaN(orderDate.getTime())) return;
+
+        const month = months.find(item =>
+            item.year === orderDate.getFullYear() &&
+            item.month === orderDate.getMonth()
+        );
+
+        if (month) {
+            month.total += Number(order.price || 0);
+        }
+    });
+
+    const totalSales = deliveredOrders.reduce(
+        (sum, order) => sum + Number(order.price || 0),
+        0
+    );
+
+    message.textContent =
+        "Total Delivered Sales: " +
+        totalSales.toLocaleString() + " ETB";
+
+    function drawChart() {
+
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+
+        if (width === 0 || height === 0) return;
+
+        const ratio = window.devicePixelRatio || 1;
+
+        canvas.width = width * ratio;
+        canvas.height = height * ratio;
+
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        context.clearRect(0, 0, width, height);
+
+        const left = 55;
+        const right = 15;
+        const top = 20;
+        const bottom = 45;
+
+        const chartWidth = width - left - right;
+        const chartHeight = height - top - bottom;
+
+        const maxSales = Math.max(
+            100,
+            ...months.map(item => item.total)
+        );
+
+        context.font = "11px Arial";
+        context.textAlign = "right";
+        context.fillStyle = "#666";
+
+        for (let i = 0; i <= 4; i++) {
+
+            const y = top + chartHeight - (i / 4) * chartHeight;
+            const value = maxSales * i / 4;
+
+            context.strokeStyle = "#eeeeee";
+            context.beginPath();
+            context.moveTo(left, y);
+            context.lineTo(width - right, y);
+            context.stroke();
+
+            context.fillText(
+                Math.round(value).toLocaleString(),
+                left - 8,
+                y + 4
+            );
+        }
+
+        const slotWidth = chartWidth / months.length;
+        const barWidth = slotWidth * 0.55;
+
+        months.forEach((item, index) => {
+
+            const barHeight =
+                (item.total / maxSales) * chartHeight;
+
+            const x = left +
+                index * slotWidth +
+                (slotWidth - barWidth) / 2;
+
+            const y = top + chartHeight - barHeight;
+
+            context.fillStyle = "#8b3159";
+
+            context.fillRect(
+                x,
+                y,
+                barWidth,
+                Math.max(barHeight, 0)
+            );
+
+            context.fillStyle = "#555";
+            context.textAlign = "center";
+
+            if (item.total > 0) {
+
+                context.fillText(
+                    item.total.toLocaleString(),
+                    x + barWidth / 2,
+                    y - 6
+                );
+            }
+
+            context.fillText(
+                item.label,
+                x + barWidth / 2,
+                height - 15
+            );
+        });
+    }
+
+    drawChart();
+
+    if (window.salesChartResizeHandler) {
+
+        window.removeEventListener(
+            "resize",
+            window.salesChartResizeHandler
+        );
+    }
+
+    window.salesChartResizeHandler = drawChart;
+
+    window.addEventListener("resize", drawChart);
+}
+
+// =============================================
+// 8. LOAD COMPLETE DASHBOARD
+// =============================================
+
+async function loadDashboard() {
+
+    const errorBox = document.getElementById("errorMessage");
+
+    errorBox.textContent = "Loading dashboard...";
+
+    const results = await Promise.allSettled([
+        loadStatistics(),
+        loadRecentOrders()
+    ]);
+
+    const errors = [];
+
+    if (results[0].status === "rejected") {
+
+        console.error("Statistics error:", results[0].reason);
+        errors.push(results[0].reason.message);
+    }
+
+    if (results[1].status === "fulfilled") {
+
+        try {
+
+            loadSalesChart(results[1].value);
+
+        } catch (error) {
+
+            console.error("Chart error:", error);
+            errors.push("Could not draw sales chart.");
+        }
+
+    } else {
+
+        console.error("Orders error:", results[1].reason);
+        errors.push(results[1].reason.message);
+
+        document.getElementById("recentOrders").innerHTML =
+            '<tr><td colspan="5">Could not load orders.</td></tr>';
+
+        document.getElementById("chartMessage").textContent =
+            "Sales chart unavailable.";
+    }
+
+    errorBox.textContent = errors.length
+        ? "Error loading dashboard: " + errors.join(" ")
+        : "";
+}
+
+// =============================================
+// 9. START DASHBOARD AFTER SESSION CHECK
+// =============================================
+
+(async function initializeDashboard() {
+
+    const authenticated = await checkAdminSession();
+
+    if (authenticated) {
+        await loadDashboard();
+    }
+
+})();
+
+</script>
+
+</body>
+</html>

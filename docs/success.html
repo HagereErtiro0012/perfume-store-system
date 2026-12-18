@@ -1,0 +1,120 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Successful | Perfume Store</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #fff8f5;
+            padding: 20px;
+        }
+
+        .success-card {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            padding: 40px 25px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        }
+
+        .success-icon {
+            width: 85px;
+            height: 85px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: #e8f8ed;
+            color: #239b56;
+            font-size: 50px;
+            line-height: 85px;
+        }
+
+        h1 {
+            color: #8b3159;
+            margin-bottom: 12px;
+        }
+
+        .message {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .order-info {
+            background: #fff8f5;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            line-height: 2;
+        }
+
+        .home-btn {
+            display: inline-block;
+            background: #8b3159;
+            color: white;
+            text-decoration: none;
+            padding: 13px 28px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .home-btn:hover {
+            background: #68213f;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="success-card">
+
+        <div class="success-icon">✓</div>
+
+        <h1>Order Successful!</h1>
+
+        <p class="message">
+            Thank you for shopping with Perfume Store.
+            Your order has been submitted successfully.
+        </p>
+
+        <div class="order-info">
+            <p><strong>Customer:</strong> <span id="customerName">Customer</span></p>
+            <p><strong>Order ID:</strong> <span id="orderId">Not available</span></p>
+            <p><strong>Payment:</strong> Completed</p>
+        </div>
+
+        <a href="index.html" class="home-btn">Continue Shopping</a>
+
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+
+        const customerName = params.get("name");
+        const orderId = params.get("orderId");
+
+        document.getElementById("customerName").textContent =
+            customerName || "Customer";
+
+        document.getElementById("orderId").textContent =
+            orderId || "Not available";
+    </script>
+
+</body>
+</html>
+```
