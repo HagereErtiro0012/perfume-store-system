@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products - Perfume Store</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #fff8f5;
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+
+        .admin-header {
+            background: #8b3159;
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .admin-header h2 { margin: 0; }
+
+        .admin-header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+        }
+
+        .container { padding: 30px; }
+
+        .page-title {
+            color: #8b3159;
+            margin-bottom: 25px;
+        }
+
+        .product-form,
+        .product-table {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.07);
+            margin-bottom: 30px;
+        }
+
+        .product-form h2,
+        .product-table h2 { color: #8b3159; margin-top: 0; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 7px;
+            color: #777;
+        }
+
+        .add-btn,
+        .cancel-btn,
+        .refresh-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 7px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .add-btn {
+            background: #8b3159;
+            color: white;
+        }
+
+        .add-btn:hover { background: #692341; }
+
+        .add-btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .cancel-btn {
+            background: #eee;
+            color: #444;
+            display: none;
+            margin-left: 8px;
+        }
+
+        .refresh-btn {
+            background: #f5dce7;
+            color: #8b3159;
+            margin-top: 0;
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .product-table { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #fff0f5;
+            color: #8b3159;
+        }
+
+        td img {
+            width: 85px;
+            height: 85px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #fff8f5;
+            border: 1px solid #eee;
+            padding: 4px;
+        }
+
+        .image-error {
+            width: 85px;
+            height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff0f5;
+            color: #8b3159;
+            font-size: 12px;
+            text-align: center;
+            border-radius: 8px;
+        }
+
+        .edit-btn,
+        .delete-btn {
+            padding: 7px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        .edit-btn {
+            background: #fff0c2;
+            color: #805b00;
+        }
+
+        .delete-btn {
+            background: #ffe0e0;
+            color: #b42318;
+        }
+
+        .status-message {
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+        }
+
+        @media(max-width: 600px) {
+            .admin-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .container { padding: 15px; }
+
+            .table-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="admin-header">
+    <h2>🌸 PERFUME STORE ADMIN</h2>
+
+    <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="login.html">Logout</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <h1 class="page-title">Manage Products 🧴</h1>
+
+    <!-- ADD / EDIT PRODUCT FORM -->
+    <section class="product-form">
+
+        <h2 id="formTitle">Add New Product</h2>
+
+        <form id="productForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="productName">Product Name</label>
+                    <input type="text" id="productName"
+                           placeholder="Enter perfume name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" required>
+                        <option value="">Select Category</option>
+                        <option value="Women's Perfumes">Women's Perfumes</option>
+                        <option value="Men's Perfumes">Men's Perfumes</option>
+                        <option value="Unisex Perfumes">Unisex Perfumes</option>
+                        <option value="Luxury Perfumes">Luxury Perfumes</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="price30">30 ML Price (ETB)</label>
+                    <input type="number" id="price30" min="1"
+                           step="0.01" placeholder="Enter price" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="price50">50 ML Price (ETB)</label>
+                    <input type="number" id="price50" min="1"
+                           step="0.01" placeholder="Enter price" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="price100">100 ML Price (ETB)</label>
+                    <input type="number" id="price100" min="1"
+                           step="0.01" placeholder="Enter price" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="productImage">Product Image</label>
+                    <input type="file" id="productImage" accept="image/*">
+                    <small id="imageHelp">
+                        Select a product image (maximum 5 MB).
+                    </small>
+                </div>
+
+            </div>
+
+            <button type="submit" class="add-btn" id="submitButton">
+                + Add Product
+            </button>
+
+            <button type="button" class="cancel-btn" id="cancelButton">
+                Cancel Edit
+            </button>
+
+        </form>
+
+        <p id="statusMessage" class="status-message"></p>
+
+    </section>
+
+    <!-- PRODUCT TABLE -->
+    <section class="product-table">
+
+        <div class="table-heading">
+            <h2>Product List</h2>
+
+            <button class="refresh-btn" onclick="loadProducts()">
+                ↻ Refresh Products
+            </button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>30 ML</th>
+                    <th>50 ML</th>
+                    <th>100 ML</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="productList">
+                <tr>
+                    <td colspan="7" class="empty-message">
+                        Loading products...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 Perfume Store Admin Panel. All Rights Reserved.</p>
+</footer>
+
+<script>
+    const productForm = document.getElementById("productForm");
+    const productList = document.getElementById("productList");
+    const productImage = document.getElementById("productImage");
+
+    const statusMessage = document.getElementById("statusMessage");
+    const formTitle = document.getElementById("formTitle");
+    const submitButton = document.getElementById("submitButton");
+    const cancelButton = document.getElementById("cancelButton");
+    const imageHelp = document.getElementById("imageHelp");
+
+    let editingProductId = null;
+
+    // =================================
+    // DISPLAY MESSAGE
+    // =================================
+    function showMessage(message, isError = false) {
+        statusMessage.textContent = message;
+        statusMessage.style.color = isError ? "#b42318" : "#218838";
+    }
+
+    // =================================
+    // GET CORRECT PRODUCT IMAGE PATH
+    // =================================
+    function getProductImagePath(imagePath) {
+        if (!imagePath) return "";
+
+        let path = String(imagePath).trim().replace(/\\/g, "/");
+
+        // Remove public/ because public is the static root folder
+        path = path.replace(/^\/?public\//i, "");
+
+        // If only the image filename is stored
+        if (!path.includes("/") && !/^https?:\/\//i.test(path)) {
+            path = "uploads/" + path;
+        }
+
+        // Add leading slash for local image paths
+        if (!/^https?:\/\//i.test(path) && !path.startsWith("/")) {
+            path = "/" + path;
+        }
+
+        return path;
+    }
+
+    // =================================
+    // LOAD PRODUCTS FROM MYSQL
+    // =================================
+    async function loadProducts() {
+        productList.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty-message">
+                    Loading products...
+                </td>
+            </tr>
+        `;
+
+        try {
+            const response = await fetch("/api/products");
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Could not load products.");
+            }
+
+            const products = data.products || [];
+
+            if (products.length === 0) {
+                productList.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-message">
+                            No products found. Add your first perfume above.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            productList.innerHTML = "";
+
+            products.forEach(product => {
+                const row = document.createElement("tr");
+
+                // Product image
+                const imageCell = document.createElement("td");
+                const image = document.createElement("img");
+
+                image.src = getProductImagePath(product.image);
+                image.alt = product.product_name || "Perfume";
+
+                image.onerror = function() {
+                    this.style.display = "none";
+
+                    const errorText = document.createElement("div");
+                    errorText.className = "image-error";
+                    errorText.textContent = "Image not found";
+
+                    imageCell.appendChild(errorText);
+                };
+
+                imageCell.appendChild(image);
+
+                // Product details
+                const nameCell = document.createElement("td");
+                nameCell.textContent = product.product_name;
+
+                const categoryCell = document.createElement("td");
+                categoryCell.textContent = product.category;
+
+                const price30Cell = document.createElement("td");
+                price30Cell.textContent =
+                    Number(product.price30).toLocaleString() + " ETB";
+
+                const price50Cell = document.createElement("td");
+                price50Cell.textContent =
+                    Number(product.price50).toLocaleString() + " ETB";
+
+                const price100Cell = document.createElement("td");
+                price100Cell.textContent =
+                    Number(product.price100).toLocaleString() + " ETB";
+
+                // Action buttons
+                const actionCell = document.createElement("td");
+
+                const editButton = document.createElement("button");
+                editButton.textContent = "Edit";
+                editButton.className = "edit-btn";
+
+                editButton.addEventListener("click", function() {
+                    editProduct(product);
+                });
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+                deleteButton.className = "delete-btn";
+
+                deleteButton.addEventListener("click", function() {
+                    deleteProduct(product.id);
+                });
+
+                actionCell.append(editButton, deleteButton);
+
+                row.append(
+                    imageCell,
+                    nameCell,
+                    categoryCell,
+                    price30Cell,
+                    price50Cell,
+                    price100Cell,
+                    actionCell
+                );
+
+                productList.appendChild(row);
+            });
+
+        } catch (error) {
+            console.error("Load products error:", error);
+
+            productList.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty-message">
+                        Could not load products. Check your server.
+                    </td>
+                </tr>
+            `;
+
+            showMessage(error.message, true);
+        }
+    }
+
+    // =================================
+    // ADD OR UPDATE PRODUCT
+    // =================================
+    productForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const name = document.getElementById("productName").value.trim();
+        const category = document.getElementById("category").value;
+        const price30 = document.getElementById("price30").value;
+        const price50 = document.getElementById("price50").value;
+        const price100 = document.getElementById("price100").value;
+        const imageFile = productImage.files[0];
+
+        if (!editingProductId && !imageFile) {
+            showMessage("Please select a product image.", true);
+            return;
+        }
+
+        if (imageFile) {
+            if (!imageFile.type.startsWith("image/")) {
+                showMessage("Please select a valid image.", true);
+                return;
+            }
+
+            if (imageFile.size > 5 * 1024 * 1024) {
+                showMessage("Image must be 5 MB or smaller.", true);
+                return;
+            }
+        }
+
+        const formData = new FormData();
+
+        formData.append("product_name", name);
+        formData.append("category", category);
+        formData.append("price30", price30);
+        formData.append("price50", price50);
+        formData.append("price100", price100);
+
+        if (imageFile) {
+            formData.append("image", imageFile);
+        }
+
+        const isEditing = editingProductId !== null;
+
+        const url = isEditing
+            ? `/api/products/${editingProductId}`
+            : "/api/products";
+
+        const method = isEditing ? "PUT" : "POST";
+
+        submitButton.disabled = true;
+        submitButton.textContent = isEditing ? "Updating..." : "Adding...";
+
+        try {
+            const response = await fetch(url, {
+                method: method,
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Operation failed.");
+            }
+
+            showMessage(data.message || "Product saved successfully.");
+
+            productForm.reset();
+            resetEditMode();
+
+            await loadProducts();
+
+        } catch (error) {
+            console.error("Save product error:", error);
+            showMessage(error.message, true);
+
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = editingProductId
+                ? "Update Product"
+                : "Add Product";
+        }
+    });
+
+    // =================================
+    // EDIT PRODUCT
+    // =================================
+    function editProduct(product) {
+        editingProductId = product.id;
+
+        document.getElementById("productName").value = product.product_name;
+        document.getElementById("category").value = product.category;
+        document.getElementById("price30").value = product.price30;
+        document.getElementById("price50").value = product.price50;
+        document.getElementById("price100").value = product.price100;
+
+        productImage.required = false;
+
+        formTitle.textContent = "Edit Product";
+        submitButton.textContent = "Update Product";
+        cancelButton.style.display = "inline-block";
+
+        imageHelp.textContent =
+            "Choose a new image only if you want to replace the current one.";
+
+        showMessage("Editing: " + product.product_name);
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+    // =================================
+    // CANCEL EDIT
+    // =================================
+    function resetEditMode() {
+        editingProductId = null;
+
+        formTitle.textContent = "Add New Product";
+        submitButton.textContent = "Add Product";
+        cancelButton.style.display = "none";
+
+        productImage.required = false;
+
+        imageHelp.textContent =
+            "Select a product image (maximum 5 MB).";
+    }
+
+    cancelButton.addEventListener("click", function() {
+        productForm.reset();
+        resetEditMode();
+        showMessage("Edit cancelled.");
+    });
+
+    // =================================
+    // DELETE PRODUCT
+    // =================================
+    async function deleteProduct(id) {
+        const confirmed = confirm(
+            "Are you sure you want to delete this product?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const response = await fetch(`/api/products/${id}`, {
+                method: "DELETE"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Could not delete product.");
+            }
+
+            showMessage(data.message || "Product deleted successfully.");
+
+            if (editingProductId === id) {
+                productForm.reset();
+                resetEditMode();
+            }
+
+            await loadProducts();
+
+        } catch (error) {
+            console.error("Delete product error:", error);
+            showMessage(error.message, true);
+        }
+    }
+
+    // =================================
+    // LOAD PRODUCTS WHEN PAGE OPENS
+    // =================================
+    loadProducts();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,561 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Place Your Order - Perfume Store</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        /* Order validation message */
+        .order-message {
+            margin: 15px 0;
+            color: #b42318;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Disabled submit button */
+        #submitButton:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Payment method container */
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 15px 0 20px;
+        }
+
+        /* Individual payment card */
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px;
+            margin: 0;
+            border: 2px solid #ead5df;
+            border-radius: 12px;
+            background: #fff8f5;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .payment-option:hover {
+            border-color: #8b3159;
+            background: #fff0f5;
+            transform: translateY(-3px);
+        }
+
+        /* Selected payment card */
+        .payment-option:has(input:checked) {
+            border-color: #8b3159;
+            background: #fce8f0;
+            box-shadow: 0 3px 12px #8b315925;
+        }
+
+        /* Radio button */
+        .payment-option input[type="radio"] {
+            width: 19px !important;
+            height: 19px;
+            margin: 0 !important;
+            padding: 0;
+            accent-color: #8b3159;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* Payment name */
+        .payment-option span {
+            color: #63213d;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        /* Academic demo notice */
+        .demo-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            padding: 18px;
+            margin: 20px 0;
+            background: #fff7e8;
+            border: 1px solid #f0d39b;
+            border-left: 5px solid #d99a27;
+            border-radius: 10px;
+            color: #684a18;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .demo-icon {
+            font-size: 23px;
+            flex-shrink: 0;
+        }
+
+        .demo-notice strong {
+            display: block;
+            color: #684a18;
+            margin-bottom: 4px;
+            font-size: 15px;
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 480px) {
+            .payment-methods {
+                grid-template-columns: 1fr;
+            }
+
+            .demo-notice {
+                padding: 14px;
+                font-size: 13px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+
+        <h2>PERFUME STORE</h2>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="order.html">Order</a>
+        </nav>
+
+    </header>
+
+
+    <!-- ORDER PAGE -->
+    <section class="order-page">
+
+        <div class="order-heading">
+
+            <p>PERFUME STORE</p>
+
+            <h1>Complete Your Order</h1>
+
+            <span>
+                Fill in your details and enjoy your favorite fragrance.
+            </span>
+
+        </div>
+
+
+        <!-- ORDER FORM -->
+        <div class="order-form">
+
+            <form id="orderForm">
+
+                <!-- CUSTOMER INFORMATION -->
+                <h2>Customer Information</h2>
+
+                <label for="customerName">
+                    Customer Name
+                </label>
+
+                <input
+                    type="text"
+                    id="customerName"
+                    name="customer_name"
+                    placeholder="Enter your full name"
+                    required
+                >
+
+
+                <label for="phone">
+                    Phone Number
+                </label>
+
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="Enter your phone number"
+                    pattern="[0-9+ ]{9,15}"
+                    required
+                >
+
+
+                <label for="address">
+                    Delivery Address
+                </label>
+
+                <input
+                    type="text"
+                    id="address"
+                    name="address"
+                    placeholder="Enter your delivery address"
+                    required
+                >
+
+
+                <div class="order-divider"></div>
+
+
+                <!-- ORDER INFORMATION -->
+                <h2>Order Information</h2>
+
+                <label for="perfume">
+                    Selected Perfume
+                </label>
+
+                <input
+                    type="text"
+                    id="perfume"
+                    readonly
+                    required
+                >
+
+
+                <label for="size">
+                    Selected Size
+                </label>
+
+                <input
+                    type="text"
+                    id="size"
+                    readonly
+                    required
+                >
+
+
+                <label for="price">
+                    Price (ETB)
+                </label>
+
+                <input
+                    type="text"
+                    id="price"
+                    readonly
+                    required
+                >
+
+
+                <div class="order-divider"></div>
+
+
+                <!-- PAYMENT METHOD -->
+                <h2>Payment Method</h2>
+
+                <p style="color:#666; margin-bottom:12px;">
+                    Select your preferred demo payment method.
+                </p>
+
+
+                <div class="payment-methods">
+
+                    <label class="payment-option">
+
+                        <input
+                            type="radio"
+                            name="payment_method"
+                            value="Telebirr"
+                            required
+                        >
+
+                        <span>📱 Telebirr</span>
+
+                    </label>
+
+
+                    <label class="payment-option">
+
+                        <input
+                            type="radio"
+                            name="payment_method"
+                            value="CBE Birr"
+                            required
+                        >
+
+                        <span>🏦 CBE Birr</span>
+
+                    </label>
+
+                </div>
+
+
+                <!-- ORDER MESSAGE -->
+                <p
+                    id="orderMessage"
+                    class="order-message"
+                    role="status"
+                ></p>
+
+
+                <!-- SUBMIT BUTTON -->
+                <button
+                    type="submit"
+                    class="btn"
+                    id="submitButton"
+                >
+                    Pay Now (Demo)
+                </button>
+
+
+                <!-- BACK TO PRODUCTS -->
+                <a href="products.html" class="back-link">
+                    ← Continue Shopping
+                </a>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <h3>PERFUME STORE</h3>
+
+        <p>Discover Your Signature Scent</p>
+
+        <p>© 2026 Perfume Store. All Rights Reserved.</p>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        // ====================================
+        // 1. GET ORDER DETAILS FROM URL
+        // ====================================
+
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        const perfumeInput =
+            document.getElementById("perfume");
+
+        const sizeInput =
+            document.getElementById("size");
+
+        const priceInput =
+            document.getElementById("price");
+
+
+        // Display selected product information
+
+        perfumeInput.value =
+            params.get("perfume") || "";
+
+        sizeInput.value =
+            params.get("size") || "";
+
+        priceInput.value =
+            params.get("price") || "";
+
+
+        // ====================================
+        // 2. GET FORM ELEMENTS
+        // ====================================
+
+        const orderForm =
+            document.getElementById("orderForm");
+
+        const submitButton =
+            document.getElementById("submitButton");
+
+        const orderMessage =
+            document.getElementById("orderMessage");
+
+
+        // ====================================
+        // 3. SUBMIT ORDER
+        // ====================================
+
+        orderForm.addEventListener(
+            "submit",
+            async function(event) {
+
+                event.preventDefault();
+
+
+                // Get selected payment method
+
+                const selectedPayment =
+                    document.querySelector(
+                        'input[name="payment_method"]:checked'
+                    );
+
+
+                // Collect customer and order information
+
+                const order = {
+
+                    customer_name:
+                        document.getElementById(
+                            "customerName"
+                        ).value.trim(),
+
+                    phone:
+                        document.getElementById(
+                            "phone"
+                        ).value.trim(),
+
+                    address:
+                        document.getElementById(
+                            "address"
+                        ).value.trim(),
+
+                    perfume:
+                        perfumeInput.value.trim(),
+
+                    size_ml:
+                        sizeInput.value.trim(),
+
+                    price:
+                        Number(priceInput.value),
+
+                    payment_method:
+                        selectedPayment
+                            ? selectedPayment.value
+                            : ""
+
+                };
+
+
+                // ====================================
+                // 4. VALIDATE ALL REQUIRED INFORMATION
+                // ====================================
+
+                if (
+
+                    !order.customer_name ||
+
+                    !order.phone ||
+
+                    !order.address ||
+
+                    !order.perfume ||
+
+                    !order.size_ml ||
+
+                    !Number.isFinite(order.price) ||
+
+                    order.price <= 0 ||
+
+                    !order.payment_method
+
+                ) {
+
+                    orderMessage.style.color = "#b42318";
+
+                    orderMessage.textContent =
+                        "Please complete all fields and select a payment method.";
+
+                    return;
+
+                }
+
+
+                // ====================================
+                // 5. PROCESS DEMO PAYMENT
+                // ====================================
+
+                submitButton.disabled = true;
+
+                submitButton.textContent =
+                    "Processing Demo Payment...";
+
+                orderMessage.textContent = "";
+
+
+                try {
+
+                    const response = await fetch(
+                        "/api/orders",
+                        {
+
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+
+                            body: JSON.stringify(order)
+
+                        }
+                    );
+
+
+                    const result = await response.json();
+
+
+                    // Check server response
+
+                    if (
+                        !response.ok ||
+                        !result.success
+                    ) {
+
+                        throw new Error(
+                            result.message ||
+                            "Unable to process your order."
+                        );
+
+                    }
+
+
+                    // ====================================
+                    // 6. REDIRECT TO SUCCESS PAGE
+                    // ====================================
+
+                    window.location.href =
+                        "success.html?name=" +
+                        encodeURIComponent(
+                            order.customer_name
+                        ) +
+                        "&orderId=" +
+                        encodeURIComponent(
+                            result.orderId
+                        );
+
+                }
+
+                catch(error) {
+
+                    console.error(
+                        "Order/payment error:",
+                        error
+                    );
+
+
+                    orderMessage.style.color = "#b42318";
+
+                    orderMessage.textContent =
+                        error.message;
+
+
+                    // Enable button again if request fails
+
+                    submitButton.disabled = false;
+
+                    submitButton.textContent =
+                        "Pay Now (Demo)";
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>
