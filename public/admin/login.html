@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Administrator Login - Perfume Store</title>
 
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -99,7 +100,6 @@
             font-size: 14px;
             min-height: 20px;
             line-height: 1.5;
-            overflow-wrap: anywhere;
         }
 
         .back-home {
@@ -118,195 +118,227 @@
 
 <body>
 
-<div class="login-container">
+    <div class="login-container">
 
-    <div class="logo">🌸</div>
+        <div class="logo">🌸</div>
 
-    <h1>PERFUME STORE</h1>
+        <h1>PERFUME STORE</h1>
 
-    <p class="subtitle">Administrator Login</p>
+        <p class="subtitle">Administrator Login</p>
 
-    <form id="loginForm">
+        <form id="loginForm">
 
-        <label for="username">Username</label>
-        <input
-            type="text"
-            id="username"
-            name="username"
-            placeholder="Enter admin username"
-            autocomplete="username"
-            required
-        >
+            <label for="username">Username</label>
 
-        <label for="password">Password</label>
-        <input
-            type="password"
-            id="password"
-            name="password"
-            placeholder="Enter admin password"
-            autocomplete="current-password"
-            required
-        >
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Enter admin username"
+                autocomplete="username"
+                required
+            >
 
-        <button type="submit" id="loginButton">
-            Login
-        </button>
+            <label for="password">Password</label>
 
-        <p id="message" role="alert" aria-live="polite"></p>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter admin password"
+                autocomplete="current-password"
+                required
+            >
 
-    </form>
+            <button type="submit" id="loginButton">
+                Login
+            </button>
 
-    <a href="../index.html" class="back-home">
-        ← Back to Home
-    </a>
+            <p id="message" role="alert"></p>
 
-</div>
+        </form>
 
-<script>
-    const API_URL =
-        "https://perfume-store-system-kpxv.onrender.com";
+        <a href="/" class="back-home">
+            ← Back to Home
+        </a>
 
-    const loginForm = document.getElementById("loginForm");
-    const message = document.getElementById("message");
-    const loginButton = document.getElementById("loginButton");
+    </div>
 
-    async function readServerResponse(response) {
-        const text = await response.text();
+    <script>
 
-        if (!text.trim()) {
-            throw new Error("Server returned an empty response.");
+        const loginForm = document.getElementById("loginForm");
+        const message = document.getElementById("message");
+        const loginButton = document.getElementById("loginButton");
+
+        // Safely read JSON responses from the server
+        async function readServerResponse(response) {
+
+            const text = await response.text();
+
+            if (!text.trim()) {
+                throw new Error(
+                    "The server returned an empty response. Check server.js."
+                );
+            }
+
+            try {
+
+                return JSON.parse(text);
+
+            } catch (error) {
+
+                console.error("Server returned non-JSON response:", text);
+
+                throw new Error(
+                    "Invalid server response. Check the API route in server.js."
+                );
+
+            }
         }
 
-        try {
-            return JSON.parse(text);
-        } catch (error) {
-            console.error("Non-JSON response:", text);
-            throw new Error(
-                "Invalid server response. Check Render API."
-            );
-        }
-    }
+        // Check whether administrator is already logged in
+        async function checkLogin() {
 
-    // Check existing admin session
-    async function checkLogin() {
-        try {
-            const response = await fetch(
-                `${API_URL}/api/admin/me`,
-                {
+            try {
+
+                const response = await fetch("/api/admin/me", {
                     method: "GET",
-                    credentials: "include",
+                    credentials: "same-origin",
                     cache: "no-store",
                     headers: {
                         "Accept": "application/json"
                     }
+                });
+
+                if (response.ok) {
+
+                    window.location.replace("/admin/dashboard.html");
+
                 }
-            );
 
-            if (!response.ok) return;
+            } catch (error) {
 
-            const result = await readServerResponse(response);
+                console.error("Session check error:", error);
 
-            if (result.success) {
-                window.location.replace("dashboard.html");
             }
 
-        } catch (error) {
-            console.error("Session check error:", error);
-        }
-    }
-
-    checkLogin();
-
-    // Admin login
-    loginForm.addEventListener("submit", async function(event) {
-        event.preventDefault();
-
-        const username =
-            document.getElementById("username").value.trim();
-
-        const password =
-            document.getElementById("password").value;
-
-        if (!username || !password) {
-            message.style.color = "red";
-            message.textContent =
-                "Please enter username and password.";
-            return;
         }
 
-        loginButton.disabled = true;
-        loginButton.textContent = "Logging in...";
+        checkLogin();
 
-        message.style.color = "#555";
-        message.textContent = "Please wait...";
+        // Administrator login
+        loginForm.addEventListener("submit", async function(event) {
 
-        try {
-            // Send login request to Render
-            const response = await fetch(
-                `${API_URL}/api/admin/login`,
-                {
+            event.preventDefault();
+
+            const username =
+                document.getElementById("username").value.trim();
+
+            const password =
+                document.getElementById("password").value;
+
+            if (!username || !password) {
+
+                message.style.color = "red";
+
+                message.textContent =
+                    "Please enter username and password.";
+
+                return;
+
+            }
+
+            loginButton.disabled = true;
+
+            loginButton.textContent = "Logging in...";
+
+            message.style.color = "#555";
+
+            message.textContent = "Please wait...";
+
+            try {
+
+                // Send login request
+                const response = await fetch("/api/admin/login", {
+
                     method: "POST",
-                    credentials: "include",
+
+                    credentials: "same-origin",
+
                     headers: {
                         "Content-Type": "application/json",
                         "Accept": "application/json"
                     },
+
                     body: JSON.stringify({
                         username: username,
                         password: password
                     })
+
+                });
+
+                const result = await readServerResponse(response);
+
+                if (!response.ok || !result.success) {
+
+                    throw new Error(
+                        result.message ||
+                        "Invalid username or password."
+                    );
+
                 }
-            );
 
-            const result = await readServerResponse(response);
+                message.style.color = "green";
 
-            if (!response.ok || !result.success) {
-                throw new Error(
-                    result.message || "Login failed."
-                );
-            }
+                message.textContent =
+                    "Login successful! Verifying session...";
 
-            // Verify session
-            const sessionResponse = await fetch(
-                `${API_URL}/api/admin/me`,
-                {
+                // Verify session
+                const sessionResponse = await fetch("/api/admin/me", {
+
                     method: "GET",
-                    credentials: "include",
+
+                    credentials: "same-origin",
+
                     cache: "no-store",
+
                     headers: {
                         "Accept": "application/json"
                     }
+
+                });
+
+                if (!sessionResponse.ok) {
+
+                    throw new Error(
+                        "Login succeeded, but the session was not saved. Please try again."
+                    );
+
                 }
-            );
 
-            const sessionResult =
-                await readServerResponse(sessionResponse);
+                message.textContent =
+                    "Login successful! Opening dashboard...";
 
-            if (!sessionResponse.ok || !sessionResult.success) {
-                throw new Error(
-                    "Login succeeded, but session verification failed. Check browser cookie settings."
-                );
+                // Redirect to dashboard
+                window.location.replace("/admin/dashboard.html");
+
+            } catch (error) {
+
+                console.error("Login error:", error);
+
+                message.style.color = "red";
+
+                message.textContent = error.message;
+
+                loginButton.disabled = false;
+
+                loginButton.textContent = "Login";
+
             }
 
-            message.style.color = "green";
-            message.textContent =
-                "Login successful! Opening dashboard...";
+        });
 
-            loginButton.textContent = "Success!";
-
-            window.location.replace("dashboard.html");
-
-        } catch (error) {
-            console.error("Login error:", error);
-
-            message.style.color = "red";
-            message.textContent = error.message;
-
-            loginButton.disabled = false;
-            loginButton.textContent = "Login";
-        }
-    });
-</script>
+    </script>
 
 </body>
 </html>

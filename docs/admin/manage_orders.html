@@ -289,6 +289,8 @@
 </div>
 
 <script>
+    const API_URL = "https://perfume-store-system-kpxv.onrender.com";
+
     const ordersBody = document.getElementById("ordersBody");
     const message = document.getElementById("message");
     const searchInput = document.getElementById("searchInput");
@@ -307,8 +309,8 @@
 
     async function checkAdminSession() {
         try {
-            const response = await fetch("/api/admin/me", {
-                credentials: "same-origin"
+            const response = await fetch(`${API_URL}/api/admin/me`, {
+                credentials: "include"
             });
 
             if (!response.ok) {
@@ -339,8 +341,8 @@
         message.textContent = "";
 
         try {
-            const response = await fetch("/api/orders", {
-                credentials: "same-origin"
+            const response = await fetch(`${API_URL}/api/orders`, {
+                credentials: "include"
             });
 
             if (response.status === 401 || response.status === 403) {
@@ -473,12 +475,12 @@
         message.textContent = "";
 
         try {
-            const response = await fetch(`/api/orders/${id}/status`, {
+            const response = await fetch(`${API_URL}/api/orders/${id}/status`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json"
                 },
-                credentials: "same-origin",
+                credentials: "include",
                 body: JSON.stringify({ status })
             });
 
@@ -514,9 +516,9 @@
         }
 
         try {
-            const response = await fetch(`/api/orders/${id}`, {
+            const response = await fetch(`${API_URL}/api/orders/${id}`, {
                 method: "DELETE",
-                credentials: "same-origin"
+                credentials: "include"
             });
 
             const result = await response.json();
@@ -556,9 +558,9 @@
 
     async function logout() {
         try {
-            await fetch("/api/admin/logout", {
+            await fetch(`${API_URL}/api/admin/logout`, {
                 method: "POST",
-                credentials: "same-origin"
+                credentials: "include"
             });
         } finally {
             window.location.href = "login.html";
