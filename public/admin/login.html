@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Administrator Login - Perfume Store</title>
 
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -119,273 +118,195 @@
 
 <body>
 
-    <div class="login-container">
+<div class="login-container">
 
-        <div class="logo">🌸</div>
+    <div class="logo">🌸</div>
 
-        <h1>PERFUME STORE</h1>
+    <h1>PERFUME STORE</h1>
 
-        <p class="subtitle">Administrator Login</p>
+    <p class="subtitle">Administrator Login</p>
 
-        <form id="loginForm">
+    <form id="loginForm">
 
-            <label for="username">Username</label>
+        <label for="username">Username</label>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Enter admin username"
+            autocomplete="username"
+            required
+        >
 
-            <input
-                type="text"
-                id="username"
-                name="username"
-                placeholder="Enter admin username"
-                autocomplete="username"
-                required
-            >
+        <label for="password">Password</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter admin password"
+            autocomplete="current-password"
+            required
+        >
 
-            <label for="password">Password</label>
+        <button type="submit" id="loginButton">
+            Login
+        </button>
 
-            <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Enter admin password"
-                autocomplete="current-password"
-                required
-            >
+        <p id="message" role="alert" aria-live="polite"></p>
 
-            <button type="submit" id="loginButton">
-                Login
-            </button>
+    </form>
 
-            <p id="message" role="alert" aria-live="polite"></p>
+    <a href="../index.html" class="back-home">
+        ← Back to Home
+    </a>
 
-        </form>
+</div>
 
-        <a href="../index.html" class="back-home">
-            ← Back to Home
-        </a>
+<script>
+    const API_URL =
+        "https://perfume-store-system-kpxv.onrender.com";
 
-    </div>
+    const loginForm = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const loginButton = document.getElementById("loginButton");
 
-    <script>
-        // Render backend URL
-        const API_URL =
-            "https://perfume-store-system-kpxv.onrender.com";
+    async function readServerResponse(response) {
+        const text = await response.text();
 
-        const loginForm =
-            document.getElementById("loginForm");
-
-        const message =
-            document.getElementById("message");
-
-        const loginButton =
-            document.getElementById("loginButton");
-
-
-        // Read JSON response safely
-        async function readServerResponse(response) {
-
-            const text = await response.text();
-
-            if (!text.trim()) {
-                throw new Error(
-                    "Server returned an empty response."
-                );
-            }
-
-            try {
-                return JSON.parse(text);
-
-            } catch (error) {
-
-                console.error(
-                    "Non-JSON server response:",
-                    text
-                );
-
-                throw new Error(
-                    "Invalid server response. Check Render API."
-                );
-            }
+        if (!text.trim()) {
+            throw new Error("Server returned an empty response.");
         }
 
+        try {
+            return JSON.parse(text);
+        } catch (error) {
+            console.error("Non-JSON response:", text);
+            throw new Error(
+                "Invalid server response. Check Render API."
+            );
+        }
+    }
 
-        // Display error messages
-        function showError(error) {
+    // Check existing admin session
+    async function checkLogin() {
+        try {
+            const response = await fetch(
+                `${API_URL}/api/admin/me`,
+                {
+                    method: "GET",
+                    credentials: "include",
+                    cache: "no-store",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }
+            );
 
+            if (!response.ok) return;
+
+            const result = await readServerResponse(response);
+
+            if (result.success) {
+                window.location.replace("dashboard.html");
+            }
+
+        } catch (error) {
+            console.error("Session check error:", error);
+        }
+    }
+
+    checkLogin();
+
+    // Admin login
+    loginForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const username =
+            document.getElementById("username").value.trim();
+
+        const password =
+            document.getElementById("password").value;
+
+        if (!username || !password) {
+            message.style.color = "red";
+            message.textContent =
+                "Please enter username and password.";
+            return;
+        }
+
+        loginButton.disabled = true;
+        loginButton.textContent = "Logging in...";
+
+        message.style.color = "#555";
+        message.textContent = "Please wait...";
+
+        try {
+            // Send login request to Render
+            const response = await fetch(
+                `${API_URL}/api/admin/login`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                }
+            );
+
+            const result = await readServerResponse(response);
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Login failed."
+                );
+            }
+
+            // Verify session
+            const sessionResponse = await fetch(
+                `${API_URL}/api/admin/me`,
+                {
+                    method: "GET",
+                    credentials: "include",
+                    cache: "no-store",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+            const sessionResult =
+                await readServerResponse(sessionResponse);
+
+            if (!sessionResponse.ok || !sessionResult.success) {
+                throw new Error(
+                    "Login succeeded, but session verification failed. Check browser cookie settings."
+                );
+            }
+
+            message.style.color = "green";
+            message.textContent =
+                "Login successful! Opening dashboard...";
+
+            loginButton.textContent = "Success!";
+
+            window.location.replace("dashboard.html");
+
+        } catch (error) {
             console.error("Login error:", error);
 
             message.style.color = "red";
-            message.textContent =
-                error.message || "Something went wrong.";
+            message.textContent = error.message;
 
             loginButton.disabled = false;
             loginButton.textContent = "Login";
         }
-
-
-        // Check existing administrator session
-        async function checkLogin() {
-
-            try {
-
-                const response = await fetch(
-                    `${API_URL}/api/admin/me`,
-                    {
-                        method: "GET",
-                        credentials: "include",
-                        cache: "no-store",
-                        headers: {
-                            "Accept": "application/json"
-                        }
-                    }
-                );
-
-                if (!response.ok) {
-                    return;
-                }
-
-                const result =
-                    await readServerResponse(response);
-
-                if (result.success) {
-                    window.location.replace("dashboard.html");
-                }
-
-            } catch (error) {
-
-                console.error(
-                    "Session check error:",
-                    error
-                );
-            }
-        }
-
-
-        // Run session check
-        checkLogin();
-
-
-        // Administrator login
-        loginForm.addEventListener(
-            "submit",
-            async function(event) {
-
-                event.preventDefault();
-
-                const username =
-                    document.getElementById("username")
-                        .value.trim();
-
-                const password =
-                    document.getElementById("password")
-                        .value;
-
-                if (!username || !password) {
-
-                    message.style.color = "red";
-
-                    message.textContent =
-                        "Please enter username and password.";
-
-                    return;
-                }
-
-                loginButton.disabled = true;
-                loginButton.textContent = "Logging in...";
-
-                message.style.color = "#555";
-                message.textContent = "Please wait...";
-
-
-                try {
-
-                    // Send login request to Render
-                    const response = await fetch(
-                        `${API_URL}/api/admin/login`,
-                        {
-                            method: "POST",
-
-                            credentials: "include",
-
-                            headers: {
-                                "Content-Type": "application/json",
-                                "Accept": "application/json"
-                            },
-
-                            body: JSON.stringify({
-                                username: username,
-                                password: password
-                            })
-                        }
-                    );
-
-
-                    const result =
-                        await readServerResponse(response);
-
-
-                    if (!response.ok || !result.success) {
-
-                        throw new Error(
-                            result.message ||
-                            "Invalid username or password."
-                        );
-                    }
-
-
-                    // Verify administrator session
-                    const sessionResponse = await fetch(
-                        `${API_URL}/api/admin/me`,
-                        {
-                            method: "GET",
-
-                            credentials: "include",
-
-                            cache: "no-store",
-
-                            headers: {
-                                "Accept": "application/json"
-                            }
-                        }
-                    );
-
-
-                    const sessionResult =
-                        await readServerResponse(sessionResponse);
-
-
-                    if (
-                        !sessionResponse.ok ||
-                        !sessionResult.success
-                    ) {
-
-                        throw new Error(
-                            "Login succeeded, but session verification failed. Check browser cookie settings."
-                        );
-                    }
-
-
-                    // Successful login
-                    message.style.color = "green";
-
-                    message.textContent =
-                        "Login successful! Opening dashboard...";
-
-                    loginButton.textContent = "Success!";
-
-
-                    // Open admin dashboard
-                    window.location.replace("dashboard.html");
-
-
-                } catch (error) {
-
-                    showError(error);
-                }
-
-            }
-        );
-
-    </script>
+    });
+</script>
 
 </body>
 </html>
