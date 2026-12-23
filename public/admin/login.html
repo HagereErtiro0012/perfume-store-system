@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -100,6 +100,7 @@
             font-size: 14px;
             min-height: 20px;
             line-height: 1.5;
+            overflow-wrap: anywhere;
         }
 
         .back-home {
@@ -154,7 +155,7 @@
                 Login
             </button>
 
-            <p id="message" role="alert"></p>
+            <p id="message" role="alert" aria-live="polite"></p>
 
         </form>
 
@@ -182,27 +183,46 @@
         // Read JSON response safely
         async function readServerResponse(response) {
 
-            const responseText = await response.text();
+            const text = await response.text();
 
-            if (!responseText.trim()) {
-                throw new Error("The server returned an empty response.");
+            if (!text.trim()) {
+                throw new Error(
+                    "Server returned an empty response."
+                );
             }
 
             try {
-                return JSON.parse(responseText);
+                return JSON.parse(text);
 
             } catch (error) {
 
-                console.error("Invalid server response:", responseText);
+                console.error(
+                    "Non-JSON server response:",
+                    text
+                );
 
                 throw new Error(
-                    "Invalid server response. Please check the backend."
+                    "Invalid server response. Check Render API."
                 );
             }
         }
 
 
-        // Check existing admin session
+        // Display error messages
+        function showError(error) {
+
+            console.error("Login error:", error);
+
+            message.style.color = "red";
+            message.textContent =
+                error.message || "Something went wrong.";
+
+            loginButton.disabled = false;
+            loginButton.textContent = "Login";
+        }
+
+
+        // Check existing administrator session
         async function checkLogin() {
 
             try {
@@ -219,19 +239,23 @@
                     }
                 );
 
-                if (response.ok) {
+                if (!response.ok) {
+                    return;
+                }
 
-                    const result =
-                        await readServerResponse(response);
+                const result =
+                    await readServerResponse(response);
 
-                    if (result.success) {
-                        window.location.replace("./dashboard.html");
-                    }
+                if (result.success) {
+                    window.location.replace("dashboard.html");
                 }
 
             } catch (error) {
 
-                console.error("Session check error:", error);
+                console.error(
+                    "Session check error:",
+                    error
+                );
             }
         }
 
@@ -240,127 +264,128 @@
         checkLogin();
 
 
-        // Admin login
-        loginForm.addEventListener("submit", async function(event) {
+        // Administrator login
+        loginForm.addEventListener(
+            "submit",
+            async function(event) {
 
-            event.preventDefault();
+                event.preventDefault();
 
-            const username =
-                document.getElementById("username").value.trim();
+                const username =
+                    document.getElementById("username")
+                        .value.trim();
 
-            const password =
-                document.getElementById("password").value;
+                const password =
+                    document.getElementById("password")
+                        .value;
 
-            if (!username || !password) {
+                if (!username || !password) {
 
-                message.style.color = "red";
-                message.textContent =
-                    "Please enter username and password.";
+                    message.style.color = "red";
 
-                return;
-            }
+                    message.textContent =
+                        "Please enter username and password.";
 
-            loginButton.disabled = true;
-            loginButton.textContent = "Logging in...";
-
-            message.style.color = "#555";
-            message.textContent = "Please wait...";
-
-
-            try {
-
-                // Send login request to Render
-                const response = await fetch(
-                    `${API_URL}/api/admin/login`,
-                    {
-                        method: "POST",
-                        credentials: "include",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "Accept": "application/json"
-                        },
-                        body: JSON.stringify({
-                            username: username,
-                            password: password
-                        })
-                    }
-                );
-
-
-                const result =
-                    await readServerResponse(response);
-
-
-                if (!response.ok || !result.success) {
-
-                    throw new Error(
-                        result.message ||
-                        "Invalid username or password."
-                    );
+                    return;
                 }
 
+                loginButton.disabled = true;
+                loginButton.textContent = "Logging in...";
 
-                message.style.color = "green";
-                message.textContent =
-                    "Login successful! Verifying session...";
+                message.style.color = "#555";
+                message.textContent = "Please wait...";
 
 
-                // Verify saved session
-                const sessionResponse = await fetch(
-                    `${API_URL}/api/admin/me`,
-                    {
-                        method: "GET",
-                        credentials: "include",
-                        cache: "no-store",
-                        headers: {
-                            "Accept": "application/json"
+                try {
+
+                    // Send login request to Render
+                    const response = await fetch(
+                        `${API_URL}/api/admin/login`,
+                        {
+                            method: "POST",
+
+                            credentials: "include",
+
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Accept": "application/json"
+                            },
+
+                            body: JSON.stringify({
+                                username: username,
+                                password: password
+                            })
                         }
+                    );
+
+
+                    const result =
+                        await readServerResponse(response);
+
+
+                    if (!response.ok || !result.success) {
+
+                        throw new Error(
+                            result.message ||
+                            "Invalid username or password."
+                        );
                     }
-                );
 
 
-                if (!sessionResponse.ok) {
+                    // Verify administrator session
+                    const sessionResponse = await fetch(
+                        `${API_URL}/api/admin/me`,
+                        {
+                            method: "GET",
 
-                    throw new Error(
-                        "Login succeeded, but the session could not be verified. Check cookie settings."
+                            credentials: "include",
+
+                            cache: "no-store",
+
+                            headers: {
+                                "Accept": "application/json"
+                            }
+                        }
                     );
+
+
+                    const sessionResult =
+                        await readServerResponse(sessionResponse);
+
+
+                    if (
+                        !sessionResponse.ok ||
+                        !sessionResult.success
+                    ) {
+
+                        throw new Error(
+                            "Login succeeded, but session verification failed. Check browser cookie settings."
+                        );
+                    }
+
+
+                    // Successful login
+                    message.style.color = "green";
+
+                    message.textContent =
+                        "Login successful! Opening dashboard...";
+
+                    loginButton.textContent = "Success!";
+
+
+                    // Open admin dashboard
+                    window.location.replace("dashboard.html");
+
+
+                } catch (error) {
+
+                    showError(error);
                 }
 
-
-                const sessionResult =
-                    await readServerResponse(sessionResponse);
-
-                if (!sessionResult.success) {
-
-                    throw new Error(
-                        "Your login session was not saved. Please try again."
-                    );
-                }
-
-
-                message.textContent =
-                    "Login successful! Opening dashboard...";
-
-
-                // Open admin dashboard
-                window.location.replace("./dashboard.html");
-
-
-            } catch (error) {
-
-                console.error("Login error:", error);
-
-                message.style.color = "red";
-                message.textContent = error.message;
-
-                loginButton.disabled = false;
-                loginButton.textContent = "Login";
             }
-
-        });
+        );
 
     </script>
 
 </body>
 </html>
-```
