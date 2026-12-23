@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -158,75 +158,89 @@
 
         </form>
 
-        <a href="/" class="back-home">
+        <a href="../index.html" class="back-home">
             ← Back to Home
         </a>
 
     </div>
 
     <script>
+        // Render backend URL
+        const API_URL =
+            "https://perfume-store-system-kpxv.onrender.com";
 
-        const loginForm = document.getElementById("loginForm");
-        const message = document.getElementById("message");
-        const loginButton = document.getElementById("loginButton");
+        const loginForm =
+            document.getElementById("loginForm");
 
-        // Safely read JSON responses from the server
+        const message =
+            document.getElementById("message");
+
+        const loginButton =
+            document.getElementById("loginButton");
+
+
+        // Read JSON response safely
         async function readServerResponse(response) {
 
-            const text = await response.text();
+            const responseText = await response.text();
 
-            if (!text.trim()) {
-                throw new Error(
-                    "The server returned an empty response. Check server.js."
-                );
+            if (!responseText.trim()) {
+                throw new Error("The server returned an empty response.");
             }
 
             try {
-
-                return JSON.parse(text);
+                return JSON.parse(responseText);
 
             } catch (error) {
 
-                console.error("Server returned non-JSON response:", text);
+                console.error("Invalid server response:", responseText);
 
                 throw new Error(
-                    "Invalid server response. Check the API route in server.js."
+                    "Invalid server response. Please check the backend."
                 );
-
             }
         }
 
-        // Check whether administrator is already logged in
+
+        // Check existing admin session
         async function checkLogin() {
 
             try {
 
-                const response = await fetch("/api/admin/me", {
-                    method: "GET",
-                    credentials: "same-origin",
-                    cache: "no-store",
-                    headers: {
-                        "Accept": "application/json"
+                const response = await fetch(
+                    `${API_URL}/api/admin/me`,
+                    {
+                        method: "GET",
+                        credentials: "include",
+                        cache: "no-store",
+                        headers: {
+                            "Accept": "application/json"
+                        }
                     }
-                });
+                );
 
                 if (response.ok) {
 
-                    window.location.replace("/admin/dashboard.html");
+                    const result =
+                        await readServerResponse(response);
 
+                    if (result.success) {
+                        window.location.replace("./dashboard.html");
+                    }
                 }
 
             } catch (error) {
 
                 console.error("Session check error:", error);
-
             }
-
         }
 
+
+        // Run session check
         checkLogin();
 
-        // Administrator login
+
+        // Admin login
         loginForm.addEventListener("submit", async function(event) {
 
             event.preventDefault();
@@ -240,44 +254,42 @@
             if (!username || !password) {
 
                 message.style.color = "red";
-
                 message.textContent =
                     "Please enter username and password.";
 
                 return;
-
             }
 
             loginButton.disabled = true;
-
             loginButton.textContent = "Logging in...";
 
             message.style.color = "#555";
-
             message.textContent = "Please wait...";
+
 
             try {
 
-                // Send login request
-                const response = await fetch("/api/admin/login", {
+                // Send login request to Render
+                const response = await fetch(
+                    `${API_URL}/api/admin/login`,
+                    {
+                        method: "POST",
+                        credentials: "include",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept": "application/json"
+                        },
+                        body: JSON.stringify({
+                            username: username,
+                            password: password
+                        })
+                    }
+                );
 
-                    method: "POST",
 
-                    credentials: "same-origin",
+                const result =
+                    await readServerResponse(response);
 
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Accept": "application/json"
-                    },
-
-                    body: JSON.stringify({
-                        username: username,
-                        password: password
-                    })
-
-                });
-
-                const result = await readServerResponse(response);
 
                 if (!response.ok || !result.success) {
 
@@ -285,55 +297,64 @@
                         result.message ||
                         "Invalid username or password."
                     );
-
                 }
 
-                message.style.color = "green";
 
+                message.style.color = "green";
                 message.textContent =
                     "Login successful! Verifying session...";
 
-                // Verify session
-                const sessionResponse = await fetch("/api/admin/me", {
 
-                    method: "GET",
-
-                    credentials: "same-origin",
-
-                    cache: "no-store",
-
-                    headers: {
-                        "Accept": "application/json"
+                // Verify saved session
+                const sessionResponse = await fetch(
+                    `${API_URL}/api/admin/me`,
+                    {
+                        method: "GET",
+                        credentials: "include",
+                        cache: "no-store",
+                        headers: {
+                            "Accept": "application/json"
+                        }
                     }
+                );
 
-                });
 
                 if (!sessionResponse.ok) {
 
                     throw new Error(
-                        "Login succeeded, but the session was not saved. Please try again."
+                        "Login succeeded, but the session could not be verified. Check cookie settings."
                     );
-
                 }
+
+
+                const sessionResult =
+                    await readServerResponse(sessionResponse);
+
+                if (!sessionResult.success) {
+
+                    throw new Error(
+                        "Your login session was not saved. Please try again."
+                    );
+                }
+
 
                 message.textContent =
                     "Login successful! Opening dashboard...";
 
-                // Redirect to dashboard
-                window.location.replace("/admin/dashboard.html");
+
+                // Open admin dashboard
+                window.location.replace("./dashboard.html");
+
 
             } catch (error) {
 
                 console.error("Login error:", error);
 
                 message.style.color = "red";
-
                 message.textContent = error.message;
 
                 loginButton.disabled = false;
-
                 loginButton.textContent = "Login";
-
             }
 
         });
@@ -342,3 +363,4 @@
 
 </body>
 </html>
+```

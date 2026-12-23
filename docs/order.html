@@ -332,6 +332,8 @@
     <!-- JAVASCRIPT -->
     <script>
 
+        const API_URL = "https://perfume-store-system-kpxv.onrender.com";
+
         // ====================================
         // 1. GET ORDER DETAILS FROM URL
         // ====================================
@@ -480,22 +482,28 @@
                 try {
 
                     const response = await fetch(
-                        "/api/orders",
+                        `${API_URL}/api/orders`,
                         {
-
                             method: "POST",
-
                             headers: {
-                                "Content-Type": "application/json"
+                                "Content-Type": "application/json",
+                                "Accept": "application/json"
                             },
-
                             body: JSON.stringify(order)
-
                         }
                     );
 
+                    const responseText = await response.text();
+                    let result;
 
-                    const result = await response.json();
+                    try {
+                        result = JSON.parse(responseText);
+                    } catch (parseError) {
+                        console.error("Invalid order API response:", responseText);
+                        throw new Error(
+                            "The server returned an invalid response. Please try again later."
+                        );
+                    }
 
 
                     // Check server response

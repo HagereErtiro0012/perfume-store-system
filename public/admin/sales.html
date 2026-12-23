@@ -209,6 +209,8 @@
 </footer>
 
 <script>
+    const API_URL = "https://perfume-store-system-kpxv.onrender.com";
+
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, character => ({
             "&": "&amp;",
@@ -226,7 +228,7 @@
         message.textContent = "Loading sales report...";
 
         try {
-            const response = await fetch("/api/orders");
+            const response = await fetch(`${API_URL}/api/orders`, { credentials: "include" });
             const result = await response.json();
 
             if (!response.ok) {

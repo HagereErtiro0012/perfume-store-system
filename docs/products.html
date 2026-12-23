@@ -56,7 +56,8 @@
 
         #productList {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            grid-template-columns:
+                repeat(auto-fit, minmax(240px, 1fr));
             gap: 25px;
         }
 
@@ -65,7 +66,7 @@
             border-radius: 12px;
             padding: 15px;
             text-align: center;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
             transition: transform 0.3s;
         }
 
@@ -105,7 +106,6 @@
             color: white;
             padding: 11px 20px;
             border-radius: 7px;
-            text-decoration: none;
             border: none;
             cursor: pointer;
             width: 100%;
@@ -150,231 +150,242 @@
 
 <body>
 
-    <header>
-        <h1>PERFUME STORE</h1>
+<header>
+    <h1>PERFUME STORE</h1>
 
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="products.html">Products</a>
-            <a href="order.html">Order</a>
-        </nav>
-    </header>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="order.html">Order</a>
+    </nav>
+</header>
 
-    <main class="container">
+<main class="container">
 
-        <h2>🌸 Discover Our Perfumes</h2>
+    <h2>🌸 Discover Our Perfumes</h2>
 
-        <p id="message">Loading perfumes...</p>
+    <p id="message">Loading perfumes...</p>
 
-        <div id="productList"></div>
+    <div id="productList"></div>
 
-    </main>
+</main>
 
-    <footer>
-        <p>&copy; 2026 Perfume Store. All Rights Reserved.</p>
-    </footer>
+<footer>
+    <p>&copy; 2026 Perfume Store. All Rights Reserved.</p>
+</footer>
 
-    <script>
-        const productList = document.getElementById("productList");
-        const message = document.getElementById("message");
+<script>
 
-        async function loadProducts() {
+    // BACKEND API URL
+    const API_URL =
+        "https://perfume-store-system-kpxv.onrender.com/api/products";
 
-            try {
+    // BACKEND BASE URL FOR IMAGES
+    const BACKEND_URL =
+        "https://perfume-store-system-kpxv.onrender.com";
 
-                // Request products from the backend
-                const response = await fetch("/api/products");
+    const productList =
+        document.getElementById("productList");
 
-                // Read response as text first
-                const responseText = await response.text();
+    const message =
+        document.getElementById("message");
 
-                // Convert response text into JSON
-                let result;
 
-                try {
+    async function loadProducts() {
 
-                    result = JSON.parse(responseText);
+        try {
 
-                } catch (error) {
-
-                    console.error("Invalid server response:", responseText);
-
-                    throw new Error(
-                        "Server did not return valid JSON. Check the API route."
-                    );
-
+            // Fetch products from Render backend
+            const response = await fetch(API_URL, {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
                 }
+            });
 
-                // Check HTTP response
-                if (!response.ok) {
+            // Check HTTP status
+            if (!response.ok) {
+                throw new Error(
+                    "Server error: " + response.status
+                );
+            }
 
-                    throw new Error(
-                        result.message || "Failed to load products."
-                    );
+            // Convert response to JSON
+            const result = await response.json();
 
-                }
+            // Check API response
+            if (!result.success) {
+                throw new Error(
+                    result.message || "Failed to load products."
+                );
+            }
 
-                // Check API success
-                if (!result.success) {
+            // Check products array
+            if (!Array.isArray(result.products)) {
+                throw new Error("Invalid product data.");
+            }
 
-                    throw new Error(
-                        result.message || "Could not load perfumes."
-                    );
+            // Clear previous content
+            productList.innerHTML = "";
 
-                }
+            // Check empty products
+            if (result.products.length === 0) {
+                message.textContent =
+                    "No perfumes available yet.";
+                return;
+            }
 
-                // Check product list
-                if (!Array.isArray(result.products)) {
+            // Display products
+            result.products.forEach(product => {
 
-                    throw new Error("Product data is not available.");
+                const card = document.createElement("div");
 
-                }
+                card.className = "product-card";
 
-                // Clear previous products
-                productList.innerHTML = "";
 
-                // No products available
-                if (result.products.length === 0) {
+                // PRODUCT IMAGE
+                const image = document.createElement("img");
 
-                    message.textContent = "No perfumes available yet.";
+                if (product.image) {
 
-                    return;
+                    const imagePath =
+                        product.image.replace(/^\/+/, "");
 
-                }
-
-                message.textContent = "";
-
-                // Display products
-                result.products.forEach(product => {
-
-                    const card = document.createElement("div");
-
-                    card.className = "product-card";
-
-                    // Product image
-                    const image = document.createElement("img");
-
-                    if (product.image) {
-
-                        image.src = product.image.startsWith("/")
-                            ? product.image
-                            : "/" + product.image;
-
-                    } else {
-
-                        image.style.display = "none";
-
-                    }
-
-                    image.alt = product.product_name || "Perfume";
+                    image.src =
+                        BACKEND_URL + "/" + imagePath;
 
                     image.onerror = function () {
-
                         this.style.display = "none";
-
                     };
 
-                    // Product name
-                    const name = document.createElement("h3");
+                } else {
 
-                    name.textContent = product.product_name;
+                    image.style.display = "none";
 
-                    // Product category
-                    const category = document.createElement("p");
+                }
 
-                    category.textContent = product.category;
+                image.alt =
+                    product.product_name || "Perfume";
 
-                    // Price selection
-                    const prices = document.createElement("select");
 
-                    const sizes = [
-                        {
-                            label: "30 ML",
-                            price: product.price30
-                        },
-                        {
-                            label: "50 ML",
-                            price: product.price50
-                        },
-                        {
-                            label: "100 ML",
-                            price: product.price100
-                        }
-                    ];
+                // PRODUCT NAME
+                const name = document.createElement("h3");
 
-                    sizes.forEach(item => {
+                name.textContent =
+                    product.product_name || "Unnamed Perfume";
 
-                        const option = document.createElement("option");
 
-                        option.value = item.price;
+                // PRODUCT CATEGORY
+                const category = document.createElement("p");
 
-                        option.textContent =
-                            item.label + " - " + item.price + " ETB";
+                category.textContent =
+                    product.category || "Perfume";
 
-                        prices.appendChild(option);
 
-                    });
+                // PRICE SELECTION
+                const prices = document.createElement("select");
 
-                    // Order button
-                    const button = document.createElement("button");
+                const sizes = [
+                    {
+                        label: "30 ML",
+                        price: product.price30
+                    },
+                    {
+                        label: "50 ML",
+                        price: product.price50
+                    },
+                    {
+                        label: "100 ML",
+                        price: product.price100
+                    }
+                ];
 
-                    button.className = "order-btn";
+                sizes.forEach(item => {
 
-                    button.textContent = "Order Now";
+                    const option =
+                        document.createElement("option");
 
-                    button.addEventListener("click", function () {
+                    option.value = item.price;
 
-                        const selectedSize =
-                            sizes[prices.selectedIndex].label;
+                    option.textContent =
+                        item.label + " - " +
+                        Number(item.price).toLocaleString() +
+                        " ETB";
 
-                        const params = new URLSearchParams({
-
-                            perfume: product.product_name,
-
-                            size: selectedSize,
-
-                            price: prices.value
-
-                        });
-
-                        window.location.href =
-                            "order.html?" + params.toString();
-
-                    });
-
-                    // Add elements to product card
-                    card.appendChild(image);
-
-                    card.appendChild(name);
-
-                    card.appendChild(category);
-
-                    card.appendChild(prices);
-
-                    card.appendChild(button);
-
-                    // Add card to product list
-                    productList.appendChild(card);
+                    prices.appendChild(option);
 
                 });
 
-            } catch (error) {
 
-                console.error("Products loading error:", error);
+                // ORDER BUTTON
+                const button =
+                    document.createElement("button");
 
-                message.classList.add("error-message");
+                button.className = "order-btn";
 
-                message.textContent =
-                    "Error loading perfumes: " + error.message;
+                button.textContent = "Order Now";
 
-            }
+                button.addEventListener("click", function () {
+
+                    const selectedSize =
+                        sizes[prices.selectedIndex].label;
+
+                    const params = new URLSearchParams({
+
+                        perfume: product.product_name,
+
+                        size: selectedSize,
+
+                        price: prices.value
+
+                    });
+
+                    window.location.href =
+                        "order.html?" + params.toString();
+
+                });
+
+
+                // ADD ELEMENTS TO CARD
+                card.appendChild(image);
+
+                card.appendChild(name);
+
+                card.appendChild(category);
+
+                card.appendChild(prices);
+
+                card.appendChild(button);
+
+
+                // ADD CARD TO PAGE
+                productList.appendChild(card);
+
+            });
+
+            message.textContent = "";
+
+        } catch (error) {
+
+            console.error(
+                "Products loading error:",
+                error
+            );
+
+            message.classList.add("error-message");
+
+            message.textContent =
+                "Error loading perfumes: " + error.message;
 
         }
 
-        // Load products when page opens
-        loadProducts();
+    }
 
-    </script>
+
+    // LOAD PRODUCTS WHEN PAGE OPENS
+    loadProducts();
+
+</script>
 
 </body>
 </html>

@@ -343,6 +343,8 @@
 </footer>
 
 <script>
+    const API_URL = "https://perfume-store-system-kpxv.onrender.com";
+
     const productForm = document.getElementById("productForm");
     const productList = document.getElementById("productList");
     const productImage = document.getElementById("productImage");
@@ -384,6 +386,10 @@
             path = "/" + path;
         }
 
+        if (!/^https?:\/\//i.test(path)) {
+            return `${API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+        }
+
         return path;
     }
 
@@ -400,7 +406,7 @@
         `;
 
         try {
-            const response = await fetch("/api/products");
+            const response = await fetch(`${API_URL}/api/products`, { credentials: "include" });
             const data = await response.json();
 
             if (!response.ok || !data.success) {
@@ -557,8 +563,8 @@
         const isEditing = editingProductId !== null;
 
         const url = isEditing
-            ? `/api/products/${editingProductId}`
-            : "/api/products";
+            ? `${API_URL}/api/products/${editingProductId}`
+            : `${API_URL}/api/products`;
 
         const method = isEditing ? "PUT" : "POST";
 
@@ -567,6 +573,7 @@
 
         try {
             const response = await fetch(url, {
+                credentials: "include",
                 method: method,
                 body: formData
             });
@@ -658,7 +665,7 @@
         if (!confirmed) return;
 
         try {
-            const response = await fetch(`/api/products/${id}`, {
+            const response = await fetch(`${API_URL}/api/products/${id}`, {
                 method: "DELETE"
             });
 

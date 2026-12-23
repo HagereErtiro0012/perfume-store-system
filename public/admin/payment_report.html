@@ -337,6 +337,8 @@
     </main>
 
     <script>
+    const API_URL = "https://perfume-store-system-kpxv.onrender.com";
+
         let allPayments = [];
 
         function formatMoney(amount) {
@@ -367,8 +369,8 @@
 
         async function checkAdminSession() {
             try {
-                const response = await fetch("/api/admin/me", {
-                    credentials: "same-origin"
+                const response = await fetch(`${API_URL}/api/admin/me`, {
+                    credentials: "include"
                 });
 
                 if (!response.ok) {
@@ -404,8 +406,8 @@
             `;
 
             try {
-                const response = await fetch("/api/orders", {
-                    credentials: "same-origin"
+                const response = await fetch(`${API_URL}/api/orders`, {
+                    credentials: "include"
                 });
 
                 if (response.status === 401 ||
@@ -547,9 +549,9 @@
 
         async function logout() {
             try {
-                await fetch("/api/admin/logout", {
+                await fetch(`${API_URL}/api/admin/logout`, {
                     method: "POST",
-                    credentials: "same-origin"
+                    credentials: "include"
                 });
             } finally {
                 window.location.href = "login.html";

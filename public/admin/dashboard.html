@@ -389,6 +389,8 @@
 </footer>
 
 <script>
+    const API_URL = "https://perfume-store-system-kpxv.onrender.com";
+
 
 // =============================================
 // 1. CHECK ADMIN SESSION
@@ -398,9 +400,9 @@ async function checkAdminSession() {
 
     try {
 
-        const response = await fetch("/api/admin/me", {
+        const response = await fetch(`${API_URL}/api/admin/me`, {
             method: "GET",
-            credentials: "same-origin",
+            credentials: "include",
             cache: "no-store"
         });
 
@@ -442,9 +444,9 @@ document.getElementById("logoutBtn").addEventListener(
 
         try {
 
-            const response = await fetch("/api/admin/logout", {
+            const response = await fetch(`${API_URL}/api/admin/logout`, {
                 method: "POST",
-                credentials: "same-origin",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 }
@@ -485,8 +487,8 @@ async function fetchJSON(url, label) {
 
     try {
 
-        response = await fetch(url, {
-            credentials: "same-origin",
+        response = await fetch(`${API_URL}${url}`, {
+            credentials: "include",
             cache: "no-store"
         });
 
