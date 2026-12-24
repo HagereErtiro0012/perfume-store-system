@@ -4,15 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Administrator Login - Perfume Store</title>
 
     <link rel="stylesheet" href="../assets/css/style.css">
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -68,11 +65,6 @@
             font-size: 15px;
         }
 
-        input:focus {
-            outline: none;
-            border-color: #8b3159;
-        }
-
         button {
             width: 100%;
             padding: 14px;
@@ -85,9 +77,7 @@
             cursor: pointer;
         }
 
-        button:hover {
-            background: #6d2344;
-        }
+        button:hover { background: #6d2344; }
 
         button:disabled {
             opacity: 0.6;
@@ -109,10 +99,6 @@
             color: #8b3159;
             text-decoration: none;
         }
-
-        .back-home:hover {
-            text-decoration: underline;
-        }
     </style>
 </head>
 
@@ -123,13 +109,11 @@
     <div class="logo">🌸</div>
 
     <h1>PERFUME STORE</h1>
-
     <p class="subtitle">Administrator Login</p>
 
     <form id="loginForm">
 
         <label for="username">Username</label>
-
         <input
             type="text"
             id="username"
@@ -140,7 +124,6 @@
         >
 
         <label for="password">Password</label>
-
         <input
             type="password"
             id="password"
@@ -150,9 +133,7 @@
             required
         >
 
-        <button type="submit" id="loginButton">
-            Login
-        </button>
+        <button type="submit" id="loginButton">Login</button>
 
         <p id="message" role="alert"></p>
 
@@ -165,147 +146,114 @@
 </div>
 
 <script>
-    // Render backend URL
-    const API_URL =
-        "https://perfume-store-system-kpxv.onrender.com";
+const API_URL = "https://perfume-store-system-kpxv.onrender.com";
 
-    const loginForm = document.getElementById("loginForm");
-    const message = document.getElementById("message");
-    const loginButton = document.getElementById("loginButton");
+const loginForm = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const loginButton = document.getElementById("loginButton");
 
-    // Read JSON response safely
-    async function readServerResponse(response) {
-        const text = await response.text();
+async function readServerResponse(response) {
+    const text = await response.text();
 
-        console.log("API Status:", response.status);
-        console.log("API Response:", text);
+    console.log("API Status:", response.status);
+    console.log("API Response:", text);
 
-        try {
-            return JSON.parse(text);
-        } catch (error) {
-            throw new Error(
-                "Invalid server response. Please check the backend API."
-            );
-        }
+    try {
+        return JSON.parse(text);
+    } catch (error) {
+        throw new Error(
+            `Invalid server response. HTTP status: ${response.status}`
+        );
     }
+}
 
-    // Check existing administrator session
-    async function checkLogin() {
-        try {
-            const response = await fetch(
-                `${API_URL}/api/admin/me`,
-                {
-                    method: "GET",
-                    credentials: "include",
-                    cache: "no-store",
-                    headers: {
-                        "Accept": "application/json"
-                    }
-                }
-            );
-
-            if (response.ok) {
-                window.location.replace("dashboard.html");
+async function checkLogin() {
+    try {
+        const response = await fetch(`${API_URL}/api/admin/me`, {
+            method: "GET",
+            credentials: "include",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
             }
+        });
 
-        } catch (error) {
-            console.error("Session check error:", error);
-        }
-    }
-
-    checkLogin();
-
-    // Administrator login
-    loginForm.addEventListener("submit", async function(event) {
-
-        event.preventDefault();
-
-        const username =
-            document.getElementById("username").value.trim();
-
-        const password =
-            document.getElementById("password").value;
-
-        if (!username || !password) {
-            message.style.color = "red";
-            message.textContent =
-                "Please enter username and password.";
-            return;
-        }
-
-        loginButton.disabled = true;
-        loginButton.textContent = "Logging in...";
-
-        message.style.color = "#555";
-        message.textContent = "Please wait...";
-
-        try {
-
-            // Send login request to Render
-            const response = await fetch(
-                `${API_URL}/api/admin/login`,
-                {
-                    method: "POST",
-                    credentials: "include",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Accept": "application/json"
-                    },
-                    body: JSON.stringify({
-                        username: username,
-                        password: password
-                    })
-                }
-            );
-
-            const result =
-                await readServerResponse(response);
-
-            if (!response.ok || !result.success) {
-                throw new Error(
-                    result.message ||
-                    "Invalid username or password."
-                );
-            }
-
-            // Verify session
-            const sessionResponse = await fetch(
-                `${API_URL}/api/admin/me`,
-                {
-                    method: "GET",
-                    credentials: "include",
-                    cache: "no-store",
-                    headers: {
-                        "Accept": "application/json"
-                    }
-                }
-            );
-
-            if (!sessionResponse.ok) {
-                throw new Error(
-                    "Login succeeded, but session verification failed. Check backend cookie settings."
-                );
-            }
-
-            message.style.color = "green";
-            message.textContent =
-                "Login successful! Opening dashboard...";
-
+        if (response.ok) {
             window.location.replace("dashboard.html");
+        }
+    } catch (error) {
+        console.error("Session check error:", error);
+    }
+}
 
-        } catch (error) {
+checkLogin();
 
-            console.error("Login error:", error);
+loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
 
-            message.style.color = "red";
-            message.textContent = error.message;
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
 
-            loginButton.disabled = false;
-            loginButton.textContent = "Login";
+    if (!username || !password) {
+        message.style.color = "red";
+        message.textContent = "Please enter username and password.";
+        return;
+    }
 
+    loginButton.disabled = true;
+    loginButton.textContent = "Logging in...";
+    message.style.color = "#555";
+    message.textContent = "Please wait...";
+
+    try {
+        const response = await fetch(`${API_URL}/api/admin/login`, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({ username, password })
+        });
+
+        const result = await readServerResponse(response);
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Invalid username or password."
+            );
         }
 
-    });
+        const sessionResponse = await fetch(`${API_URL}/api/admin/me`, {
+            method: "GET",
+            credentials: "include",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        if (!sessionResponse.ok) {
+            throw new Error(
+                "Session verification failed. Check backend cookie settings."
+            );
+        }
+
+        message.style.color = "green";
+        message.textContent = "Login successful! Opening dashboard...";
+
+        window.location.replace("dashboard.html");
+
+    } catch (error) {
+        console.error("Login error:", error);
+
+        message.style.color = "red";
+        message.textContent = error.message;
+
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
+    }
+});
 </script>
 
 </body>
