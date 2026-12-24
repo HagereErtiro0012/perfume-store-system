@@ -118,217 +118,195 @@
 
 <body>
 
-    <div class="login-container">
+<div class="login-container">
 
-        <div class="logo">🌸</div>
+    <div class="logo">🌸</div>
 
-        <h1>PERFUME STORE</h1>
+    <h1>PERFUME STORE</h1>
 
-        <p class="subtitle">Administrator Login</p>
+    <p class="subtitle">Administrator Login</p>
 
-        <form id="loginForm">
+    <form id="loginForm">
 
-            <label for="username">Username</label>
+        <label for="username">Username</label>
 
-            <input
-                type="text"
-                id="username"
-                name="username"
-                placeholder="Enter admin username"
-                autocomplete="username"
-                required
-            >
+        <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Enter admin username"
+            autocomplete="username"
+            required
+        >
 
-            <label for="password">Password</label>
+        <label for="password">Password</label>
 
-            <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Enter admin password"
-                autocomplete="current-password"
-                required
-            >
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter admin password"
+            autocomplete="current-password"
+            required
+        >
 
-            <button type="submit" id="loginButton">
-                Login
-            </button>
+        <button type="submit" id="loginButton">
+            Login
+        </button>
 
-            <p id="message" role="alert"></p>
+        <p id="message" role="alert"></p>
 
-        </form>
+    </form>
 
-        <a href="/" class="back-home">
-            ← Back to Home
-        </a>
+    <a href="../index.html" class="back-home">
+        ← Back to Home
+    </a>
 
-    </div>
+</div>
 
-    <script>
+<script>
+    // Render backend URL
+    const API_URL =
+        "https://perfume-store-system-kpxv.onrender.com";
 
-        const loginForm = document.getElementById("loginForm");
-        const message = document.getElementById("message");
-        const loginButton = document.getElementById("loginButton");
+    const loginForm = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const loginButton = document.getElementById("loginButton");
 
-        // Safely read JSON responses from the server
-       async function readServerResponse(response) {
-    const text = await response.text();
+    // Read JSON response safely
+    async function readServerResponse(response) {
+        const text = await response.text();
 
-    console.log("API Status:", response.status);
-    console.log("API Response:", text);
+        console.log("API Status:", response.status);
+        console.log("API Response:", text);
 
-    try {
-        return JSON.parse(text);
-    } catch (error) {
-        throw new Error(
-            `Server returned non-JSON response. Status: ${response.status}. Check Console.`
-        );
+        try {
+            return JSON.parse(text);
+        } catch (error) {
+            throw new Error(
+                "Invalid server response. Please check the backend API."
+            );
+        }
     }
-}
 
-        // Check whether administrator is already logged in
-        async function checkLogin() {
-
-            try {
-
-                const response = await fetch("/api/admin/me", {
+    // Check existing administrator session
+    async function checkLogin() {
+        try {
+            const response = await fetch(
+                `${API_URL}/api/admin/me`,
+                {
                     method: "GET",
-                    credentials: "same-origin",
+                    credentials: "include",
                     cache: "no-store",
                     headers: {
                         "Accept": "application/json"
                     }
-                });
-
-                if (response.ok) {
-
-                    window.location.replace("/admin/dashboard.html");
-
                 }
+            );
 
-            } catch (error) {
-
-                console.error("Session check error:", error);
-
+            if (response.ok) {
+                window.location.replace("dashboard.html");
             }
 
+        } catch (error) {
+            console.error("Session check error:", error);
+        }
+    }
+
+    checkLogin();
+
+    // Administrator login
+    loginForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const username =
+            document.getElementById("username").value.trim();
+
+        const password =
+            document.getElementById("password").value;
+
+        if (!username || !password) {
+            message.style.color = "red";
+            message.textContent =
+                "Please enter username and password.";
+            return;
         }
 
-        checkLogin();
+        loginButton.disabled = true;
+        loginButton.textContent = "Logging in...";
 
-        // Administrator login
-        loginForm.addEventListener("submit", async function(event) {
+        message.style.color = "#555";
+        message.textContent = "Please wait...";
 
-            event.preventDefault();
+        try {
 
-            const username =
-                document.getElementById("username").value.trim();
-
-            const password =
-                document.getElementById("password").value;
-
-            if (!username || !password) {
-
-                message.style.color = "red";
-
-                message.textContent =
-                    "Please enter username and password.";
-
-                return;
-
-            }
-
-            loginButton.disabled = true;
-
-            loginButton.textContent = "Logging in...";
-
-            message.style.color = "#555";
-
-            message.textContent = "Please wait...";
-
-            try {
-
-                // Send login request
-                const response = await fetch("/api/admin/login", {
-
+            // Send login request to Render
+            const response = await fetch(
+                `${API_URL}/api/admin/login`,
+                {
                     method: "POST",
-
-                    credentials: "same-origin",
-
+                    credentials: "include",
                     headers: {
                         "Content-Type": "application/json",
                         "Accept": "application/json"
                     },
-
                     body: JSON.stringify({
                         username: username,
                         password: password
                     })
-
-                });
-
-                const result = await readServerResponse(response);
-
-                if (!response.ok || !result.success) {
-
-                    throw new Error(
-                        result.message ||
-                        "Invalid username or password."
-                    );
-
                 }
+            );
 
-                message.style.color = "green";
+            const result =
+                await readServerResponse(response);
 
-                message.textContent =
-                    "Login successful! Verifying session...";
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message ||
+                    "Invalid username or password."
+                );
+            }
 
-                // Verify session
-                const sessionResponse = await fetch("/api/admin/me", {
-
+            // Verify session
+            const sessionResponse = await fetch(
+                `${API_URL}/api/admin/me`,
+                {
                     method: "GET",
-
-                    credentials: "same-origin",
-
+                    credentials: "include",
                     cache: "no-store",
-
                     headers: {
                         "Accept": "application/json"
                     }
-
-                });
-
-                if (!sessionResponse.ok) {
-
-                    throw new Error(
-                        "Login succeeded, but the session was not saved. Please try again."
-                    );
-
                 }
+            );
 
-                message.textContent =
-                    "Login successful! Opening dashboard...";
-
-                // Redirect to dashboard
-                window.location.replace("/admin/dashboard.html");
-
-            } catch (error) {
-
-                console.error("Login error:", error);
-
-                message.style.color = "red";
-
-                message.textContent = error.message;
-
-                loginButton.disabled = false;
-
-                loginButton.textContent = "Login";
-
+            if (!sessionResponse.ok) {
+                throw new Error(
+                    "Login succeeded, but session verification failed. Check backend cookie settings."
+                );
             }
 
-        });
+            message.style.color = "green";
+            message.textContent =
+                "Login successful! Opening dashboard...";
 
-    </script>
+            window.location.replace("dashboard.html");
+
+        } catch (error) {
+
+            console.error("Login error:", error);
+
+            message.style.color = "red";
+            message.textContent = error.message;
+
+            loginButton.disabled = false;
+            loginButton.textContent = "Login";
+
+        }
+
+    });
+</script>
 
 </body>
 </html>
